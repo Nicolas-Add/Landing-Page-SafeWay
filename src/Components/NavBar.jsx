@@ -41,6 +41,7 @@ export default function NavBar({
   onBuscar,
   onAlterarIdioma,
   onAbrirModeracao,
+  onAbrirPrefeitura,
 }) {
   const { t, idioma } = useIdioma();
   const [menuAberto, setMenuAberto] = useState(false);
@@ -173,7 +174,8 @@ export default function NavBar({
           {(
             abaAtiva === 'mural' ||
             abaAtiva === 'perfil' ||
-            abaAtiva === 'moderacao'
+            abaAtiva === 'moderacao' ||
+            abaAtiva === 'prefeitura'
           ) && (
             <button
               className="nav-item"
@@ -316,6 +318,21 @@ export default function NavBar({
                     ? t('nav.adminPanel')
                     : t('nav.moderation')}</span>
                   <span>✓</span>
+                </button>
+              </section>
+              <div className="menu-divisor" />
+            </>
+          )}
+
+          {usuario?.role === 'prefeitura' && (
+            <>
+              <section className="menu-secao">
+                <button className="menu-link" onClick={() => {
+                  setMenuAberto(false);
+                  onAbrirPrefeitura?.();
+                }}>
+                  <span>Painel da Prefeitura</span>
+                  <span>▦</span>
                 </button>
               </section>
               <div className="menu-divisor" />

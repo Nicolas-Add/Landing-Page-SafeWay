@@ -7,6 +7,7 @@ import Mapa from './Mapa.jsx';
 import Mural from './Mural.jsx';
 import Perfil from './Perfil.jsx';
 import Moderacao from './Moderacao.jsx';
+import SafeWayPainel from './SafeWayPainel.jsx';
 import { IdiomaContext, criarT } from './i18n.js';
 import './tema.css';
 
@@ -17,6 +18,7 @@ function lerUsuarioSalvo() {
     const usuario = JSON.parse(salvo);
     const email = String(usuario?.email || '').toLowerCase();
     if (email === 'admin@gmail.com') return { ...usuario, role: 'admin' };
+    if (email === 'prefeitura@safeway.com') return { ...usuario, role: 'prefeitura' };
     const usuarios = JSON.parse(localStorage.getItem('sw-users') || '[]');
     const cadastro = Array.isArray(usuarios) ? usuarios.find((u) => String(u.email).toLowerCase() === email) : null;
     return { ...usuario, role: cadastro?.role || usuario.role || 'user' };
@@ -33,7 +35,7 @@ function App() {
   useEffect(() => {
     const email = String(usuario?.email || '').trim().toLowerCase();
     if (!email) return;
-    const role = email === 'admin@gmail.com' ? 'admin' : (usuario?.role || 'user');
+    const role = email === 'admin@gmail.com' ? 'admin' : email === 'prefeitura@safeway.com' ? 'prefeitura' : (usuario?.role || 'user');
     setUsuariosCadastrados((anteriores) => {
       const existe = anteriores.some((u) => String(u.email).toLowerCase() === email);
       const atualizados = existe
@@ -98,7 +100,7 @@ function App() {
 
   function realizarLogin(usuarioLogado) {
     const email = String(usuarioLogado?.email || '').trim().toLowerCase();
-    const papel = email === 'admin@gmail.com' ? 'admin' : (usuariosCadastrados.find((u) => String(u.email).toLowerCase() === email)?.role || 'user');
+    const papel = email === 'admin@gmail.com' ? 'admin' : email === 'prefeitura@safeway.com' ? 'prefeitura' : (usuariosCadastrados.find((u) => String(u.email).toLowerCase() === email)?.role || 'user');
     const usuarioComPapel = { ...usuarioLogado, role: papel };
     if (email) {
       setUsuariosCadastrados((anteriores) => {
@@ -295,6 +297,7 @@ function App() {
         onBuscar={pesquisarEndereco}
         onAlterarIdioma={alterarIdioma}
         onAbrirModeracao={() => { setAbaAtiva('moderacao'); setMostrarFormulario(false); }}
+        onAbrirPrefeitura={() => { setAbaAtiva('prefeitura'); setMostrarFormulario(false); }}
       />
 
       <main className="conteudo-principal">
@@ -333,6 +336,15 @@ function App() {
             onAtualizarUsuario={atualizarUsuario}
             onComentar={comentarOcorrencia}
           />
+        </section>
+
+        <section className={`pagina-prefeitura ${abaAtiva !== 'prefeitura' ? 'pagina-oculta' : ''}`}>
+          {usuario?.role === 'prefeitura' && (
+            <SafeWayPainel
+              ocorrencias={ocorrenciasSalvas}
+              onAlterarSituacao={(id, situacao) => setOcorrenciasSalvas((anteriores) => anteriores.map((item) => item.id === id ? { ...item, situacao } : item))}
+            />
+          )}
         </section>
 
         <section className={`pagina-moderacao ${abaAtiva !== 'moderacao' ? 'pagina-oculta' : ''}`}>
