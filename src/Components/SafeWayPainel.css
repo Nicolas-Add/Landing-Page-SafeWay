@@ -1,1 +1,317 @@
-.sw-prefeitura{--sw-card:#111018;--sw-fg:#f5f3fa;--sw-muted:#aaa4b8;--sw-border:rgba(255,255,255,.1);min-height:100%;padding:28px clamp(16px,4vw,48px) 48px;background:var(--bg,#08080d);color:var(--text-h,#f5f3fa);font-family:inherit}.tema-claro .sw-prefeitura{--sw-card:#fff;--sw-fg:#14101f;--sw-muted:#605a70;--sw-border:#d9d3e6}.sw-pref-topo{display:flex;justify-content:space-between;align-items:center;gap:16px;max-width:1440px;margin:0 auto 26px}.sw-pref-marca{display:flex;align-items:center;gap:14px}.sw-pref-icone{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,#5424bb,#c59dff);font-size:27px;color:white}.sw-pref-marca>div>span,.sw-pref-card-titulo span{font-size:10px;letter-spacing:2px;color:#b99af5;font-weight:800}.sw-pref-marca h1{font-size:clamp(23px,3vw,34px);margin:3px 0;font-weight:750}.sw-pref-marca p{margin:0;color:var(--sw-muted);font-size:13px}.sw-pref-selo{font-size:10px;letter-spacing:1.4px;border:1px solid #7650bd;color:#c6aaff;padding:9px 13px;border-radius:999px;font-weight:800}.sw-pref-filtros,.sw-pref-resumo,.sw-pref-kpis,.sw-pref-graficos,.sw-pref-tabela{max-width:1440px;margin-left:auto;margin-right:auto}.sw-pref-filtros{display:flex;flex-wrap:wrap;align-items:end;gap:12px;background:var(--sw-card);border:1px solid var(--sw-border);padding:16px;border-radius:16px}.sw-pref-filtros label{display:grid;gap:6px;flex:1;min-width:135px;font-size:11px;color:var(--sw-muted)}.sw-pref-filtros select,.sw-pref-tabela select{min-width:0;background:var(--bg,#08080d);border:1px solid var(--borda,rgba(255,255,255,.18));color:var(--sw-fg);border-radius:9px;padding:9px 10px;font:inherit;font-size:12px}.sw-pref-filtros option,.sw-pref-tabela option{color:#111}.sw-pref-limpar{border:1px solid #7650bd;background:transparent;color:#c6aaff;border-radius:9px;padding:9px 13px;font-size:12px;cursor:pointer}.sw-pref-resumo{display:flex;justify-content:space-between;gap:12px;margin-top:22px;margin-bottom:10px;color:var(--sw-muted);font-size:11px}.sw-pref-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.sw-pref-kpis article,.sw-pref-card{background:var(--sw-card);border:1px solid var(--sw-border);border-radius:16px}.sw-pref-kpis article{padding:17px;display:flex;flex-direction:column;gap:7px;position:relative;overflow:hidden}.sw-pref-kpis article:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(#5424bb,#c59dff)}.sw-pref-kpis article span,.sw-pref-kpis article small{font-size:11px;color:var(--sw-muted)}.sw-pref-kpis article strong{font-size:32px;line-height:1.1;font-weight:750}.sw-pref-graficos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.sw-pref-card{padding:19px;min-width:0}.sw-pref-card-titulo{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:19px}.sw-pref-card-titulo h2{font-size:17px;margin:4px 0 0}.sw-pref-card-titulo small{font-size:11px;color:var(--sw-muted)}.sw-pref-barra-item{margin:14px 0}.sw-pref-barra-item>div:first-child{display:flex;justify-content:space-between;gap:12px;font-size:12px;margin-bottom:7px}.sw-pref-barra-item b{font-variant-numeric:tabular-nums}.sw-pref-trilho{height:8px;border-radius:20px;background:rgba(160,140,190,.15);overflow:hidden}.sw-pref-trilho i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#5424bb,#c59dff)}.sw-pref-tabela{margin-top:14px}.sw-pref-tabela-scroll{overflow-x:auto}.sw-pref-tabela table{border-collapse:collapse;width:100%;font-size:12px;text-align:left}.sw-pref-tabela th{color:var(--sw-muted);font-size:10px;text-transform:uppercase;letter-spacing:.6px;font-weight:700}.sw-pref-tabela th,.sw-pref-tabela td{padding:12px 10px;border-bottom:1px solid var(--sw-border);vertical-align:middle}.sw-pref-desc{min-width:190px;max-width:300px}.sw-pref-vazio{color:var(--sw-muted);font-size:12px;padding:12px 0}.sw-pref-nota,.sw-pref-aviso{font-size:11px;color:var(--sw-muted)}.sw-pref-nota{margin:12px 0 0}.sw-pref-aviso{max-width:1440px;margin:17px auto 0;line-height:1.6}@media(max-width:850px){.sw-pref-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.sw-pref-graficos{grid-template-columns:1fr}.sw-pref-topo{align-items:flex-start}.sw-pref-selo{display:none}}@media(max-width:480px){.sw-prefeitura{padding:20px 12px 36px}.sw-pref-kpis{gap:8px}.sw-pref-kpis article{padding:13px}.sw-pref-kpis article strong{font-size:26px}.sw-pref-resumo{flex-direction:column;gap:4px}}
+/* =================================================================
+ * CONFIGURAÇÕES GERAIS E VARIÁVEIS
+ * ================================================================= */
+.sw-prefeitura {
+  --sw-card: #0d1019;
+  --sw-fg: #f5f3fa;
+  --sw-muted: #aaa4b8;
+  --sw-border: rgba(255, 255, 255, 0.1);
+  min-height: 100%;
+  padding: 100px clamp(16px, 4vw, 48px) 48px;
+  background: var(--bg, #262626);
+  color: var(--text-h, #f5f3fa);
+  font-family: inherit;
+}
+
+.tema-claro .sw-prefeitura {
+  --sw-card: #fff;
+  --sw-fg: #14101f;
+  --sw-muted: #0d1019;
+  --sw-border: #d9d3e6;
+}
+
+/* =================================================================
+ * TOPO / CABEÇALHO
+ * ================================================================= */
+.sw-pref-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  max-width: 1440px;
+  margin: 0 auto 26px;
+}
+
+.sw-pref-marca {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.sw-pref-marca > div > span {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #b99af5;
+  font-weight: 800;
+}
+
+.sw-pref-marca h1 {
+  font-size: clamp(23px, 3vw, 34px);
+  margin: 3px 0;
+  font-weight: 750;
+}
+
+.sw-pref-marca p {
+  margin: 0;
+  color: var(--sw-muted);
+  font-size: 13px;
+}
+
+/* =================================================================
+ * FILTROS
+ * ================================================================= */
+.sw-pref-filtros,
+.sw-pref-resumo,
+.sw-pref-kpis,
+.sw-pref-tabela {
+  max-width: 1440px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.sw-pref-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  background: var(--sw-card);
+  border: 1px solid var(--sw-border);
+  padding: 16px;
+  border-radius: 16px;
+}
+
+.sw-pref-filtros label {
+  display: grid;
+  gap: 6px;
+  flex: 1;
+  min-width: 135px;
+  font-size: 11px;
+  color: var(--sw-muted);
+}
+
+.sw-pref-filtros select,
+.sw-pref-tabela select {
+  min-width: 0;
+  background: var(--bg, #08080d);
+  border: 1px solid var(--borda, rgba(255, 255, 255, 0.18));
+  color: var(--sw-fg);
+  border-radius: 9px;
+  padding: 9px 10px;
+  font: inherit;
+  font-size: 12px;
+}
+
+.sw-pref-filtros option,
+.sw-pref-tabela option {
+  color: #111;
+}
+
+.sw-pref-limpar {
+  border: 1px solid #7650bd;
+  background: transparent;
+  color: #c6aaff;
+  border-radius: 9px;
+  padding: 9px 13px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* =================================================================
+ * RESUMO E KPIS (5 colunas lado a lado)
+ * ================================================================= */
+.sw-pref-resumo {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+  margin-bottom: 10px;
+  color: var(--sw-muted);
+  font-size: 11px;
+}
+
+.sw-pref-kpis {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.sw-pref-kpis article {
+  background-color: var(--sw-card);
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--sw-border);
+}
+
+.sw-pref-kpis article span {
+  font-size: 10px;
+  color: var(--sw-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sw-pref-kpis article strong {
+  font-size: 24px;
+  line-height: 1.1;
+  font-weight: 750;
+}
+
+/* =================================================================
+ * TABELA E CARDS
+ * ================================================================= */
+.sw-pref-card {
+  background: var(--sw-card);
+  border: 1px solid var(--sw-border);
+  border-radius: 16px;
+  padding: 19px;
+  min-width: 0;
+}
+
+.sw-pref-tabela {
+  margin-top: 14px;
+  max-width: 1440px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.sw-pref-card-titulo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 19px;
+}
+
+.sw-pref-card-titulo span {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #b99af5;
+  font-weight: 800;
+}
+
+.sw-pref-card-titulo h2 {
+  font-size: 17px;
+  margin: 4px 0 0;
+}
+
+.sw-pref-card-titulo small {
+  font-size: 11px;
+  color: var(--sw-muted);
+}
+
+.sw-pref-tabela-scroll {
+  overflow-x: auto;
+}
+
+.sw-pref-tabela table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 12px;
+  text-align: left;
+}
+
+.sw-pref-tabela th {
+  color: var(--sw-muted);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  font-weight: 700;
+}
+
+.sw-pref-tabela th,
+.sw-pref-tabela td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--sw-border);
+  vertical-align: middle;
+}
+
+.sw-pref-desc {
+  min-width: 190px;
+  max-width: 300px;
+}
+
+.sw-pref-vazio {
+  color: var(--sw-muted);
+  font-size: 12px;
+  padding: 12px 0;
+}
+
+/* =================================================================
+ * NOTAS E AVISOS
+ * ================================================================= */
+.sw-pref-nota,
+.sw-pref-aviso {
+  font-size: 11px;
+  color: var(--sw-muted);
+}
+
+.sw-pref-nota {
+  margin: 12px 0 0;
+}
+
+.sw-pref-aviso {
+  max-width: 1440px;
+  margin: 17px auto 0;
+  line-height: 1.6;
+}
+
+/* =================================================================
+ * RESPONSIVIDADE (MEDIA QUERIES)
+ * ================================================================= */
+@media (max-width: 850px) {
+  .sw-pref-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .sw-pref-topo {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .sw-prefeitura {
+    padding: 20px 12px 36px;
+  }
+  .sw-pref-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .sw-pref-kpis article {
+    padding: 13px;
+  }
+  .sw-pref-kpis article strong {
+    font-size: 26px;
+  }
+  .sw-pref-resumo {
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
+
+/* =================================================================
+ * GRADE DE GRÁFICOS (LADO A LADO)
+ * ================================================================= */
+.sw-pref-grid-graficos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  max-width: 1440px;
+  margin: 14px auto 0;
+}
+
+.sw-pref-grid-graficos .sw-pref-grafico-bairros,
+.sw-pref-grid-graficos .sw-pref-grafico-pizza-card {
+  margin: 0;
+  width: 100%;
+}
+
+@media (max-width: 950px) {
+  .sw-pref-grid-graficos {
+    grid-template-columns: 1fr;
+  }
+}
