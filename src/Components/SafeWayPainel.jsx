@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import './SafeWayPainel.css';
 import GraficoBairros from './GraficoBairros';
 import GraficoCategoriasPizza from './GraficoCategoriasPizza';
+import GraficoPercentualOcorrencias from './GraficoPercentualOcorrencias';
 
 const CATEGORIAS = {
   obras: 'Obras e infraestrutura',
@@ -187,12 +188,12 @@ export default function SafeWayPainel({ ocorrencias = [], onAlterarSituacao }) {
       <div className="sw-pref-grid-graficos">
         <GraficoBairros bairrosResumo={bairrosResumo} />
         <GraficoCategoriasPizza categorias={categoriasResumo} />
+        <GraficoPercentualOcorrencias bairrosResumo={bairrosResumo} />
       </div>
 
       <section className="sw-pref-card sw-pref-tabela">
         <div className="sw-pref-card-titulo">
-          <div><span>02 / ACOMPANHAMENTO</span><h2>Ocorrências recentes</h2></div>
-          <small>Atualize a situação para acompanhar o atendimento</small>
+          <div><h2>Últimas Ocorrências</h2></div>
         </div>
         {filtradas.length ? (
           <div className="sw-pref-tabela-scroll">
@@ -231,7 +232,6 @@ export default function SafeWayPainel({ ocorrencias = [], onAlterarSituacao }) {
         )}
         {filtradas.length > 30 && <p className="sw-pref-nota">Exibindo as 30 ocorrências mais recentes de {filtradas.length} registros.</p>}
       </section>
-      <p className="sw-pref-aviso">Os dados exibidos são os registros disponíveis neste navegador. Para uso oficial pela prefeitura, é necessário conectar o painel a uma API e banco de dados compartilhados, com autenticação e permissões validadas no servidor.</p>
-    </div>
+      </div>
   );
 }

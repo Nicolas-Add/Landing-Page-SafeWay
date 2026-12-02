@@ -1,0 +1,95 @@
+/* =================================================================
+ * ESTILOS DO GRÁFICO DE PIZZA (CSS PURO)
+ * ================================================================= */
+.sw-pref-grafico-percentual-ocorrencias {
+  background: var(--sw-card, #0d1019);
+  border: 1px solid var(--sw-border, rgba(255, 255, 255, 0.1));
+  border-radius: 16px;
+  padding: 19px;
+  color: var(--sw-fg, #f5f3fa);
+  min-width: 0;
+}
+
+.sw-pref-pizza-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-top: 10px;
+}
+
+.sw-pref-pizza-grafico {
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.sw-pref-pizza-buraco {
+  width: 100px;
+  height: 100px;
+  background: var(--sw-card, #0d1019);
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.sw-pref-pizza-buraco span {
+  font-size: 9px;
+  color: var(--sw-muted, #aaa4b8);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.sw-pref-pizza-buraco strong {
+  font-size: 18px;
+  font-weight: 750;
+}
+
+.sw-pref-pizza-legenda {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-width: 200px;
+}
+
+.sw-pref-legenda-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.sw-pref-legenda-cor {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.sw-pref-legenda-info {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  gap: 12px;
+}
+
+.sw-pref-legenda-info b {
+  font-variant-numeric: tabular-nums;
+}
+
+.sw-pref-grafico-pizza-card .sw-pref-vazio {
+  color: var(--sw-muted, #aaa4b8);
+  font-size: 12px;
+  padding: 12px 0;
+  margin: 0;
+}
