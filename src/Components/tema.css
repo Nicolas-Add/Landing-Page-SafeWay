@@ -21,13 +21,8 @@
 
 /* ---------- Navbar ---------- */
 
-.tema-claro .navbar-logo,
-.tema-claro .botao-menu {
+.tema-claro .navbar-logo {
   color: #14101f;
-}
-
-.tema-claro .botao-menu:hover {
-  color: #6d2fc9;
 }
 
 /* ---------- Menu lateral ---------- */
@@ -76,62 +71,6 @@
 
 .tema-claro .menu-divisor {
   background: rgba(133, 57, 217, 0.2);
-}
-
-.tema-claro .menu-link {
-  color: #14101f;
-}
-
-.tema-claro .menu-link:hover {
-  background: rgba(133, 57, 217, 0.1);
-  border-color: #c9b3ee;
-}
-
-.tema-claro .menu-link.selecionado {
-  background: rgba(133, 57, 217, 0.15);
-  border-color: #8539d9;
-  color: #5a1fa8;
-}
-
-.tema-claro .menu-sair {
-  color: #c0392b;
-}
-
-.tema-claro .menu-sair:hover {
-  background: rgba(220, 50, 50, 0.1);
-  border-color: rgba(220, 50, 50, 0.4);
-}
-
-.tema-claro .menu-chip {
-  background: #f3f0f9;
-  border-color: #d9d3e6;
-  color: #14101f;
-}
-
-.tema-claro .menu-chip:hover {
-  background: #e9ddfa;
-  border-color: #a45be9;
-}
-
-.tema-claro .menu-chip.selecionado {
-  background: linear-gradient(110deg, #32134d, #7025bd);
-  border-color: #a45be9;
-  color: #ffffff;
-}
-
-.tema-claro .menu-select {
-  background: #f3f0f9;
-  border-color: #d9d3e6;
-  color: #14101f;
-}
-
-.tema-claro .menu-limpar {
-  color: #6d2fc9;
-}
-
-.tema-claro .menu-limpar:hover {
-  background: #7025bd;
-  color: #ffffff;
 }
 
 /* ---------- Perfil ---------- */

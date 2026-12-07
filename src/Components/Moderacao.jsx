@@ -190,6 +190,9 @@ export default function Moderacao({
                       />
                     )}
 
+                    {/* TÍTULO */}
+                    {item.titulo && <strong>{item.titulo}</strong>}
+
                     {/* DESCRIÇÃO */}
                     <p>
                       {item.desc || t('nav.noDescription')}

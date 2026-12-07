@@ -46,20 +46,33 @@
   align-items: center;
   justify-content: center;
 
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 40px;
+  padding: 0;
 
-  background: transparent;
+  border: 1px solid #8539d9;
+  border-radius: 30px;
+
+  background: linear-gradient(110deg, #000000 65%, #7824cf);
   color: white;
-  border: none;
 
-  font-size: 30px;
   cursor: pointer;
+  transition: 0.3s;
+  flex-shrink: 0;
+}
+
+.botao-menu svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
   flex-shrink: 0;
 }
 
 .botao-menu:hover {
-  color: #bd83ff;
+  background: #7025bd;
 }
 
 /* AÇÕES DA NAVBAR */
@@ -270,11 +283,9 @@
   display: flex;
   flex-direction: column;
 
-  background: #15141b;
+  background: #16171d;
   color: #f5f5f5;
 
-  border-right: 1px solid #7025bd;
-  box-shadow: 10px 0 35px rgba(0, 0, 0, 0.45);
 
   transform: translateX(-105%);
   visibility: hidden;
@@ -305,8 +316,8 @@
   align-items: center;
   justify-content: space-between;
 
-  background: linear-gradient(110deg, #17131f, #32134d);
-  border-bottom: 1px solid #542080;
+  background: #16171d;
+  border-bottom: 1px solid #2a2626;
 
   box-sizing: border-box;
 }
@@ -335,7 +346,7 @@
   align-items: center;
   justify-content: center;
 
-  border: 1px solid #8539d9;
+  border: 1px solid #2a2626;
   border-radius: 50%;
 
   background: #1c1526;
@@ -363,7 +374,7 @@
   overflow-x: hidden;
 
   scrollbar-width: thin;
-  scrollbar-color: #7025bd #15141b;
+  scrollbar-color: #262626 #15141b;
 }
 
 .menu-conteudo::-webkit-scrollbar {
@@ -391,7 +402,7 @@
 .menu-secao h3 {
   margin: 0 0 13px;
 
-  color: #c89aff;
+  color: #969696;
   font-size: 16px;
   font-weight: bold;
 }
@@ -402,7 +413,7 @@
 
   margin: 18px 0;
 
-  background: rgba(166, 100, 230, 0.2);
+  background: #2a2626;
 }
 
 
@@ -412,44 +423,51 @@
 
 .menu-link {
   width: 100%;
-  min-height: 43px;
-  padding: 10px 12px;
+  min-height: 40px;
+  padding: 0 20px;
+  margin-bottom: 8px;
 
   display: flex;
   align-items: center;
   justify-content: space-between;
 
-  border: 1px solid transparent;
-  border-radius: 9px;
+  border: 1px solid #2a2626;
+  border-radius: 30px;
 
-  background: transparent;
-  color: #eeeeee;
+  background: #0a0c0f;
+  color: white;
 
   font-size: 14px;
+  font-weight: bold;
   text-align: left;
 
   cursor: pointer;
-  transition: 0.2s;
+  transition: 0.3s;
+}
+
+.menu-link:last-child {
+  margin-bottom: 0;
 }
 
 .menu-link:hover {
-  background: rgba(133, 57, 217, 0.15);
-  border-color: #542080;
+  background: #7025bd;
 }
 
 .menu-link.selecionado {
-  background: rgba(133, 57, 217, 0.25);
-  border-color: #8539d9;
-  color: #d7b6ff;
+  background: #7025bd;
+  border-color: #a45be9;
+  box-shadow: 0 0 10px rgba(133, 57, 217, 0.35);
 }
 
 .menu-sair {
+  border-color: rgba(220, 50, 50, 0.6);
+  background: linear-gradient(110deg, #000000 65%, #7a1d1d);
   color: #ff8b8b;
 }
 
 .menu-sair:hover {
-  background: rgba(220, 50, 50, 0.12);
-  border-color: rgba(220, 50, 50, 0.4);
+  background: #8c2323;
+  color: white;
 }
 
 
@@ -464,35 +482,35 @@
 }
 
 .menu-chip {
-  min-height: 35px;
-  padding: 7px 12px;
+  min-height: 36px;
+  padding: 0 16px;
 
   display: inline-flex;
   align-items: center;
   gap: 8px;
 
-  border: 1px solid #494052;
-  border-radius: 20px;
+  border: 1px solid #2a2626;
+  border-radius: 30px;
 
-  background: #211e28;
-  color: #eeeeee;
+  background: #0a0c0f;
+  color: white;
 
   font-size: 12px;
+  font-weight: bold;
   cursor: pointer;
 
-  transition: 0.2s;
+  transition: 0.3s;
 }
 
 .menu-chip:hover {
-  border-color: #a45be9;
-  background: #30213e;
+  background: #7025bd;
 }
 
 .menu-chip.selecionado {
   border-color: #a45be9;
-  background: linear-gradient(110deg, #32134d, #7025bd);
+  background: #7025bd;
   color: white;
-  box-shadow: 0 0 10px rgba(133, 57, 217, 0.2);
+  box-shadow: 0 0 10px rgba(133, 57, 217, 0.35);
 }
 
 .menu-chip-ponto {
@@ -518,17 +536,17 @@
   align-items: center;
   justify-content: space-between;
 
-  border: 1px solid #8539d9;
-  border-radius: 9px;
+  border: 1px solid #2a2626;
+  border-radius: 30px;
 
-  background: transparent;
-  color: #c99aff;
+  background: #0a0c0f;
+  color: white;
 
   font-size: 13px;
   font-weight: bold;
 
   cursor: pointer;
-  transition: 0.2s;
+  transition: 0.3s;
 }
 
 .menu-limpar:hover {
@@ -557,16 +575,22 @@
 .menu-select {
   width: 100%;
   height: 40px;
-  padding: 0 12px;
+  padding: 0 16px;
 
-  border: 1px solid #494052;
-  border-radius: 8px;
+  border: 1px solid #2a2626;
+  border-radius: 30px;
 
-  background: #211e28;
+  background: #0a0c0f;
   color: white;
+  font-weight: bold;
 
   outline: none;
   cursor: pointer;
+}
+
+.menu-select option {
+  background: #171522;
+  color: white;
 }
 
 .menu-select:focus {
@@ -672,7 +696,7 @@
   .botao-menu {
     width: 36px;
     height: 36px;
-    font-size: 24px;
+    border-radius: 50%;
     flex-shrink: 0;
   }
 

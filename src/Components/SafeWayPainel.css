@@ -625,7 +625,80 @@ html, body {
 
 .sw-pref-tabela-scroll {
   overflow-x: auto;
+  overflow-y: auto;
+  max-height: 340px;
   margin-top: 16px;
+  scrollbar-width: thin;
+  scrollbar-color: #7134c8 #1b1828;
+}
+
+.sw-pref-tabela-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.sw-pref-tabela-scroll::-webkit-scrollbar-track {
+  background: #1b1828;
+  border-radius: 8px;
+}
+
+.sw-pref-tabela-scroll::-webkit-scrollbar-thumb {
+  background: #7134c8;
+  border-radius: 8px;
+}
+
+.sw-pref-tabela-scroll::-webkit-scrollbar-thumb:hover {
+  background: #8d4be8;
+}
+
+.sw-pref-recentes thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--pref-panel);
+}
+
+.sw-pref-titulo-ocorrencia {
+  display: block;
+  margin-bottom: 3px;
+  color: #fff;
+}
+
+.sw-pref-recentes-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: 11px;
+  color: #c3bdcd;
+}
+
+.sw-pref-recentes-botoes {
+  display: flex;
+  gap: 8px;
+}
+
+.sw-pref-recentes-botoes button {
+  border: 1px solid #7650bd;
+  border-radius: 8px;
+  background: transparent;
+  color: #d1b8ff;
+  padding: 9px 13px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.sw-pref-recentes-botoes button:hover:not(:disabled) {
+  background: #42345e;
+  color: #fff;
+}
+
+.sw-pref-recentes-botoes button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .sw-pref-recentes table {

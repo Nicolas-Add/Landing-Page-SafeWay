@@ -37,7 +37,8 @@ export default function Mural({
             (!termo ||
               norm(
                 [
-                  p.desc || p.descricao || p.titulo,
+                  p.titulo,
+                  p.desc || p.descricao,
                   p.local,
                   p.bairro,
                   p.cidade,

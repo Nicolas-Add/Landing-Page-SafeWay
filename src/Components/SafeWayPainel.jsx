@@ -16,6 +16,7 @@ const STATUS = [
   ['em_andamento', 'Em andamento'],
   ['resolvida', 'Resolvida'],
 ];
+const PASSO_RECENTES = 5;
 const PALETA_BAIRROS = ['#7134c8', '#b28af1', '#f4f2f7', '#ef5bb8', '#3aa9e8'];
 const normalizar = (valor = '') => {
   const texto = String(valor).toLowerCase();
@@ -79,6 +80,7 @@ export default function SafeWayPainel({ ocorrencias = [], onAlterarSituacao }) {
   const [bairro, setBairro] = useState('');
   const [categoria, setCategoria] = useState('');
   const [situacaoFiltro, setSituacaoFiltro] = useState('');
+  const [qtdRecentes, setQtdRecentes] = useState(PASSO_RECENTES);
 
   const cidades = useMemo(() => [...new Set(ocorrencias.map((o) => o.cidade).filter(Boolean))].sort(), [ocorrencias]);
   const bairros = useMemo(() => [...new Set(ocorrencias.filter((o) => !cidade || o.cidade === cidade).map((o) => o.bairro).filter(Boolean))].sort(), [ocorrencias, cidade]);
@@ -124,7 +126,8 @@ export default function SafeWayPainel({ ocorrencias = [], onAlterarSituacao }) {
   const centroMapa = pontos.length
     ? [pontos.reduce((s, o) => s + Number(o.lat), 0) / pontos.length, pontos.reduce((s, o) => s + Number(o.lng), 0) / pontos.length]
     : [-29.9177, -51.1832];
-  const recentes = filtradas.slice().sort((a, b) => timestamp(b) - timestamp(a)).slice(0, 5);
+  const ordenadas = filtradas.slice().sort((a, b) => timestamp(b) - timestamp(a));
+  const recentes = ordenadas.slice(0, qtdRecentes);
 
   const limparFiltros = () => { setCidade(''); setBairro(''); setCategoria(''); setSituacaoFiltro(''); };
 
@@ -193,7 +196,16 @@ export default function SafeWayPainel({ ocorrencias = [], onAlterarSituacao }) {
 
         <section className="sw-pref-painel sw-pref-recentes">
           <div className="sw-pref-titulo-linha"><div><span className="sw-pref-sobretitulo">ACOMPANHAMENTO</span><h2>Últimas ocorrências</h2></div><span className="sw-pref-total-recentes">{filtradas.length} registros</span></div>
-          {recentes.length ? <div className="sw-pref-tabela-scroll"><table><thead><tr><th>Ocorrência</th><th>Bairro</th><th>Categoria</th><th>Situação</th><th>Data</th></tr></thead><tbody>{recentes.map((o) => <tr key={o.id}><td>{o.desc || 'Sem descrição'}</td><td>{o.bairro || 'Não informado'}</td><td>{CATEGORIAS[o.tipo]?.nome || o.tipo || 'Não informada'}</td><td><select aria-label={`Situação da ocorrência ${o.id}`} value={situacao(o)} onChange={(e) => onAlterarSituacao?.(o.id, e.target.value)}>{STATUS.map(([id, nome]) => <option key={id} value={id}>{nome}</option>)}</select></td><td>{timestamp(o) ? new Date(timestamp(o)).toLocaleDateString('pt-BR') : '—'}</td></tr>)}</tbody></table></div> : <p className="sw-pref-vazio">Nenhuma ocorrência encontrada com os filtros selecionados.</p>}
+          {recentes.length ? <div className="sw-pref-tabela-scroll"><table><thead><tr><th>Ocorrência</th><th>Bairro</th><th>Categoria</th><th>Situação</th><th>Data</th></tr></thead><tbody>{recentes.map((o) => <tr key={o.id}><td>{o.titulo && <strong className="sw-pref-titulo-ocorrencia">{o.titulo}</strong>}{o.desc || 'Sem descrição'}</td><td>{o.bairro || 'Não informado'}</td><td>{CATEGORIAS[o.tipo]?.nome || o.tipo || 'Não informada'}</td><td><select aria-label={`Situação da ocorrência ${o.id}`} value={situacao(o)} onChange={(e) => onAlterarSituacao?.(o.id, e.target.value)}>{STATUS.map(([id, nome]) => <option key={id} value={id}>{nome}</option>)}</select></td><td>{timestamp(o) ? new Date(timestamp(o)).toLocaleDateString('pt-BR') : '—'}</td></tr>)}</tbody></table></div> : <p className="sw-pref-vazio">Nenhuma ocorrência encontrada com os filtros selecionados.</p>}
+          {ordenadas.length > PASSO_RECENTES && (
+            <div className="sw-pref-recentes-rodape">
+              <span>Mostrando {recentes.length} de {ordenadas.length}</span>
+              <div className="sw-pref-recentes-botoes">
+                <button type="button" disabled={qtdRecentes <= PASSO_RECENTES} onClick={() => setQtdRecentes((q) => Math.max(PASSO_RECENTES, q - PASSO_RECENTES))}>Ver menos</button>
+                <button type="button" disabled={qtdRecentes >= ordenadas.length} onClick={() => setQtdRecentes((q) => Math.min(ordenadas.length, q + PASSO_RECENTES))}>Ver mais</button>
+              </div>
+            </div>
+          )}
         </section>
         <p className="sw-pref-aviso">Painel demonstrativo com os registros disponíveis neste navegador. Para gestão municipal oficial, os dados devem ser conectados a uma API e banco compartilhados.</p>
       </div>
