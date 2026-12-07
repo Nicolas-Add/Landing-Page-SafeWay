@@ -51,7 +51,6 @@ function App() {
   const [buscaEndereco, setBuscaEndereco] = useState(null);
   const [irParaBairro, setIrParaBairro] = useState(null);
 
-  // Mantém os marcadores e suas coordenadas após atualizar/reabrir o site.
   const [ocorrenciasSalvas, setOcorrenciasSalvas] = useState(() => {
     try {
       const dados = JSON.parse(localStorage.getItem('sw-ocorrencias') || '[]');
@@ -69,13 +68,7 @@ function App() {
     }
   }, [ocorrenciasSalvas]);
 
-  const [filtrosMapa, setFiltrosMapa] = useState({
-    tipo: '',
-    bairro: '',
-    cidade: '',
-    minhas: false,
-    salvas: false,
-  });
+  const [filtrosMapa, setFiltrosMapa] = useState({ tipo: '', bairro: '', cidade: '', minhas: false, salvas: false });
   const [idsSalvos, setIdsSalvos] = useState(() => {
     try { return JSON.parse(localStorage.getItem('sw-salvos') || '[]'); }
     catch { return []; }
@@ -84,7 +77,6 @@ function App() {
     try { return localStorage.getItem('sw-theme') !== '"light"'; }
     catch { return true; }
   });
-
   const [idioma, setIdioma] = useState(() => {
     try { return localStorage.getItem('sw-lang') || 'pt'; }
     catch { return 'pt'; }
@@ -128,6 +120,36 @@ function App() {
       : item));
   }
 
+  function marcarResolvida(id, resolvida = true) {
+    setOcorrenciasSalvas((anteriores) => anteriores.map((item) => item.id === id
+      ? { ...item, situacao: resolvida ? 'resolvida' : 'em_andamento', validacaoStatus: resolvida ? (item.validacaoStatus || '') : '', resolvidaPor: resolvida ? (usuario?.email || '') : '', resolvidaEm: resolvida ? Date.now() : null }
+      : item));
+  }
+
+  function validarResolucao(id, resposta) {
+    if (!usuario?.email) return;
+    const agora = Date.now();
+    const voto = {
+      ...resposta,
+      cidadaoEmail: String(usuario.email).trim().toLowerCase(),
+      cidadao: usuario.nome || resposta.cidadao || 'Cidadão',
+      em: agora,
+    };
+    setOcorrenciasSalvas((anteriores) => anteriores.map((item) => {
+      if (item.id !== id || item.situacao !== 'resolvida') return item;
+      const votos = item.validacoesCidadao || [];
+      const semVotoAnterior = votos.filter((v) => v.cidadaoEmail !== voto.cidadaoEmail);
+      return {
+        ...item,
+        validacoesCidadao: [...semVotoAnterior, voto],
+        validacaoStatus: voto.decisao === 'contestar' ? 'contestada' : 'confirmada',
+        contestacaoMotivo: voto.decisao === 'contestar' ? voto.motivo : '',
+        contestacaoAutor: voto.decisao === 'contestar' ? voto.cidadao : '',
+        atualizadaEm: agora,
+      };
+    }));
+  }
+
   function sairDaConta() {
     localStorage.removeItem('sw-user');
     setUsuario(null);
@@ -142,25 +164,15 @@ function App() {
   function atualizarUsuario(usuarioAtualizado) {
     const emailAnterior = usuario?.email;
     if (emailAnterior && emailAnterior !== usuarioAtualizado.email) {
-      setOcorrenciasSalvas((anteriores) => anteriores.map((item) =>
-        item.usuarioEmail === emailAnterior
-          ? { ...item, usuarioEmail: usuarioAtualizado.email }
-          : item
-      ));
+      setOcorrenciasSalvas((anteriores) => anteriores.map((item) => item.usuarioEmail === emailAnterior ? { ...item, usuarioEmail: usuarioAtualizado.email } : item));
     }
     setUsuario(usuarioAtualizado);
-    try {
-      localStorage.setItem('sw-user', JSON.stringify(usuarioAtualizado));
-    } catch (erro) {
-      console.error('Não foi possível atualizar o usuário:', erro);
-    }
+    try { localStorage.setItem('sw-user', JSON.stringify(usuarioAtualizado)); }
+    catch (erro) { console.error('Não foi possível atualizar o usuário:', erro); }
   }
 
   function registrarOcorrencia() {
-    if (usuario?.guest) {
-      alert(t('a.guestRegister'));
-      return;
-    }
+    if (usuario?.guest) { alert(t('a.guestRegister')); return; }
     setAbaAtiva('mapa');
     setMostrarFormulario(true);
   }
@@ -177,12 +189,7 @@ function App() {
         setAbaAtiva('perfil');
         return;
       }
-      // "Meu bairro" só leva o mapa até lá, sem filtrar as ocorrências
-      setIrParaBairro({
-        bairro: usuario.bairro.trim(),
-        cidade: (usuario.cidade || '').trim(),
-        id: Date.now(),
-      });
+      setIrParaBairro({ bairro: usuario.bairro.trim(), cidade: (usuario.cidade || '').trim(), id: Date.now() });
       setAbaAtiva('mapa');
       setMostrarFormulario(false);
       return;
@@ -191,7 +198,6 @@ function App() {
     setMostrarFormulario(false);
   }
 
-  // Pesquisa da navbar: procura uma rua/endereço e leva o mapa até lá.
   function alterarBusca(valor) {
     setBusca(valor);
     if (!valor.trim()) setBuscaEndereco(null);
@@ -199,10 +205,7 @@ function App() {
 
   function pesquisarEndereco(texto) {
     const limpo = String(texto || '').trim();
-    if (!limpo) {
-      setBuscaEndereco(null);
-      return;
-    }
+    if (!limpo) { setBuscaEndereco(null); return; }
     setBuscaEndereco({ texto: limpo, id: Date.now() });
     setAbaAtiva('mapa');
     setMostrarFormulario(false);
@@ -219,8 +222,9 @@ function App() {
       usuarioEmail: usuario?.email || null,
       usuarioNome: usuario?.nome || 'Visitante',
       statusModeracao: novaOcorrencia.statusModeracao || 'Em análise',
+      situacao: novaOcorrencia.situacao || 'aberta',
+      validacoesCidadao: [],
     };
-
     setOcorrenciasSalvas((prev) => [...prev, ocorrenciaComCoordenadas]);
     setMarcadorTemporario(null);
     setMostrarFormulario(false);
@@ -237,29 +241,17 @@ function App() {
     });
   }
 
-  // Adiciona o comentário SOMENTE na ocorrência comentada (não duplica nenhum card).
   function comentarOcorrencia(id, texto) {
-    if (usuario?.guest) {
-      alert(t('a.guestComment'));
-      return;
-    }
-    const comentario = {
-      nome: usuario?.nome || 'Usuário',
-      texto,
-      ts: Date.now(),
-    };
-    setOcorrenciasSalvas((anteriores) => anteriores.map((item) =>
-      item.id === id
-        ? { ...item, comments: [...(item.comments || []), comentario] }
-        : item
-    ));
+    if (usuario?.guest) { alert(t('a.guestComment')); return; }
+    const comentario = { nome: usuario?.nome || 'Usuário', texto, ts: Date.now() };
+    setOcorrenciasSalvas((anteriores) => anteriores.map((item) => item.id === id
+      ? { ...item, comments: [...(item.comments || []), comentario] }
+      : item));
   }
 
   function alternarSalvo(id) {
     setIdsSalvos((anteriores) => {
-      const atualizados = anteriores.includes(id)
-        ? anteriores.filter((itemId) => itemId !== id)
-        : [...anteriores, id];
+      const atualizados = anteriores.includes(id) ? anteriores.filter((itemId) => itemId !== id) : [...anteriores, id];
       try { localStorage.setItem('sw-salvos', JSON.stringify(atualizados)); } catch {}
       return atualizados;
     });
@@ -277,83 +269,78 @@ function App() {
 
   return (
     <IdiomaContext.Provider value={{ idioma, t }}>
-    <div className={`aplicativo ${temaEscuro ? 'tema-escuro' : 'tema-claro'}`}>
-      <NavBar
-        abaAtiva={abaAtiva}
-        setAbaAtiva={trocarAba}
-        onRegistrar={registrarOcorrencia}
-        onPerfil={abrirPerfil}
-        usuario={usuario}
-        filtros={filtrosMapa}
-        onAlterarFiltros={setFiltrosMapa}
-        idsSalvos={idsSalvos}
-        onSair={sairDaConta}
-        temaEscuro={temaEscuro}
-        onAlternarTema={alternarTema}
-        busca={busca}
-        onAlterarBusca={alterarBusca}
-        onBuscar={pesquisarEndereco}
-        onAlterarIdioma={alterarIdioma}
-        onAbrirModeracao={() => { setAbaAtiva('moderacao'); setMostrarFormulario(false); }}
-      />
-
-      <main className="conteudo-principal">
-        <section className={`pagina-mapa ${abaAtiva !== 'mapa' ? 'pagina-oculta' : ''}`}>
-          <Mapa
-            marcadorTemporario={marcadorTemporario}
-            ocorrenciasSalvas={ocorrenciasSalvas}
-            visivel={abaAtiva === 'mapa'}
-            onMoverMarcador={setMarcadorTemporario}
-            filtros={filtrosMapa}
-            usuarioEmail={usuario?.email}
-            idsSalvos={idsSalvos}
-            onAlternarSalvo={alternarSalvo}
-            bairroAlvo={usuario?.bairro}
-            cidadeAlvo={usuario?.cidade}
-            buscaEndereco={buscaEndereco}
-            irParaBairro={irParaBairro}
-          />
-        </section>
-
-        <section className={`pagina-mural ${abaAtiva !== 'mural' ? 'pagina-oculta' : ''}`}>
-          <Mural
-            ocorrenciasSalvas={ocorrenciasSalvas}
-            usuarioEmail={usuario?.email}
-            onApagarOcorrencia={apagarOcorrencia}
-            onComentar={comentarOcorrencia}
-          />
-        </section>
-
-        <section className={`pagina-perfil-area ${abaAtiva !== 'perfil' ? 'pagina-oculta' : ''}`}>
-          <Perfil
-            usuario={usuario}
-            ocorrencias={ocorrenciasSalvas}
-            onSair={sairDaConta}
-            onApagarOcorrencia={apagarOcorrencia}
-            onAtualizarUsuario={atualizarUsuario}
-            onComentar={comentarOcorrencia}
-          />
-        </section>
-
-        <section className={`pagina-moderacao ${abaAtiva !== 'moderacao' ? 'pagina-oculta' : ''}`}>
-          {(usuario?.role === 'admin' || usuario?.role === 'moderator') && (
-            <Moderacao usuario={usuario} usuarios={usuariosCadastrados} ocorrencias={ocorrenciasSalvas}
-              onAlterarPapel={alterarPapelUsuario} onModerarOcorrencia={moderarOcorrencia} />
-          )}
-        </section>
-      </main>
-
-      <Formulario
-        isOpen={mostrarFormulario}
-        onClose={() => {
-          setMostrarFormulario(false);
-          setMarcadorTemporario(null);
-        }}
-        setMarcadorTemporario={setMarcadorTemporario}
-        marcadorTemporario={marcadorTemporario}
-        onSalvarOcorrencia={salvarNovaOcorrencia}
-      />
-    </div>
+      <div className={`aplicativo ${temaEscuro ? 'tema-escuro' : 'tema-claro'}`}>
+        <NavBar
+          abaAtiva={abaAtiva}
+          setAbaAtiva={trocarAba}
+          onRegistrar={registrarOcorrencia}
+          onPerfil={abrirPerfil}
+          usuario={usuario}
+          filtros={filtrosMapa}
+          onAlterarFiltros={setFiltrosMapa}
+          idsSalvos={idsSalvos}
+          onSair={sairDaConta}
+          temaEscuro={temaEscuro}
+          onAlternarTema={alternarTema}
+          busca={busca}
+          onAlterarBusca={alterarBusca}
+          onBuscar={pesquisarEndereco}
+          onAlterarIdioma={alterarIdioma}
+          onAbrirModeracao={() => { setAbaAtiva('moderacao'); setMostrarFormulario(false); }}
+        />
+        <main className="conteudo-principal">
+          <section className={`pagina-mapa ${abaAtiva !== 'mapa' ? 'pagina-oculta' : ''}`}>
+            <Mapa
+              marcadorTemporario={marcadorTemporario}
+              ocorrenciasSalvas={ocorrenciasSalvas}
+              visivel={abaAtiva === 'mapa'}
+              onMoverMarcador={setMarcadorTemporario}
+              filtros={filtrosMapa}
+              usuarioEmail={usuario?.email}
+              idsSalvos={idsSalvos}
+              onAlternarSalvo={alternarSalvo}
+              bairroAlvo={usuario?.bairro}
+              cidadeAlvo={usuario?.cidade}
+              buscaEndereco={buscaEndereco}
+              irParaBairro={irParaBairro}
+            />
+          </section>
+          <section className={`pagina-mural ${abaAtiva !== 'mural' ? 'pagina-oculta' : ''}`}>
+            <Mural
+              ocorrenciasSalvas={ocorrenciasSalvas}
+              usuarioEmail={usuario?.email}
+              usuarioNome={usuario?.nome}
+              onApagarOcorrencia={apagarOcorrencia}
+              onComentar={comentarOcorrencia}
+              onMarcarResolvida={marcarResolvida}
+              onValidarResolucao={validarResolucao}
+            />
+          </section>
+          <section className={`pagina-perfil-area ${abaAtiva !== 'perfil' ? 'pagina-oculta' : ''}`}>
+            <Perfil
+              usuario={usuario}
+              ocorrencias={ocorrenciasSalvas}
+              onSair={sairDaConta}
+              onApagarOcorrencia={apagarOcorrencia}
+              onAtualizarUsuario={atualizarUsuario}
+              onComentar={comentarOcorrencia}
+            />
+          </section>
+          <section className={`pagina-moderacao ${abaAtiva !== 'moderacao' ? 'pagina-oculta' : ''}`}>
+            {(usuario?.role === 'admin' || usuario?.role === 'moderator') && (
+              <Moderacao usuario={usuario} usuarios={usuariosCadastrados} ocorrencias={ocorrenciasSalvas}
+                onAlterarPapel={alterarPapelUsuario} onModerarOcorrencia={moderarOcorrencia} />
+            )}
+          </section>
+        </main>
+        <Formulario
+          isOpen={mostrarFormulario}
+          onClose={() => { setMostrarFormulario(false); setMarcadorTemporario(null); }}
+          setMarcadorTemporario={setMarcadorTemporario}
+          marcadorTemporario={marcadorTemporario}
+          onSalvarOcorrencia={salvarNovaOcorrencia}
+        />
+      </div>
     </IdiomaContext.Provider>
   );
 }
