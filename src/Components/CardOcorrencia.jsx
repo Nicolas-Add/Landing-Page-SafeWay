@@ -58,6 +58,7 @@ export default function CardOcorrencia({ p, onComment, podeApagar = false, onApa
         <i />
         {p.oculto ? t("c.anonymous") : p.nome || t("c.user")}
       </div>
+      {p.titulo && <h3 className="card-titulo">{p.titulo}</h3>}
       <div className="meta">
         <span>{fmt(p.ts || Date.now(), idioma)}</span>
         <span className="tag" style={{ color: cor, borderColor: cor }}>

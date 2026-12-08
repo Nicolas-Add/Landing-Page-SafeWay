@@ -54,15 +54,13 @@
 
 /* ---------- Navbar ---------- */
 
-.tema-claro .navbar-logo,
-.tema-claro .botao-menu {
+.tema-claro .navbar-logo {
   color: #14101f;
 }
 
 .tema-claro .botao-menu:hover {
   color: #6d2fc9;
 }
-
 
 /* ---------- Menu lateral ---------- */
 
@@ -167,7 +165,6 @@
   background: #7025bd;
   color: #ffffff;
 }
-
 
 /* ---------- Perfil ---------- */
 

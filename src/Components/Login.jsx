@@ -1,176 +1,321 @@
-  import { useState } from "react";
+import { useState } from "react";
+import { MapContainer, TileLayer } from "react-leaflet";
+import "leaflet/dist/leaflet.css";
+import "./Login.css";
+import logo from "../assets/Logo SafeWay.png";
 
-  /**
-   * Página de login do SafeWay — mesmo esquema visual do mural
-   * (preto #000, roxo #5424bb / #c59dff, avatar #652cbd, botões em pílula).
-   *
-   * Uso:
-   *   <SafeWayLogin onLogin={(user) => { ...salvar sessão e abrir o mural... }} />
-   *
-   * `user` = { nome, email, nasc, receberEmail, provider: "email" | "google" }
-   * Sem `onLogin`, a página guarda o usuário em localStorage ("sw-user") e mostra uma tela de boas-vindas.
-   */
+/**
+ * Tela de acesso do SafeWay, em duas telas separadas (conforme os protótipos):
+ *   - "Fazer Login": Nome (ou email) + Senha. Só entra quem já tem cadastro.
+ *   - "Cadastre-se": Nome, Email, Data de Nascimento, Senha e Confirmar Senha.
+ *
+ * As contas ficam em localStorage ("sw-contas"), com a senha guardada como hash.
+ * É uma solução de demonstração: para produção, mover para uma API/backend.
+ *
+ * <SafeWayLogin onLogin={(user) => ...} />
+ * user = { nome, email, nasc, receberEmail, provider: "email" | "guest" }
+ */
 
-  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  const today = () => new Date().toISOString().slice(0, 10);
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const today = () => new Date().toISOString().slice(0, 10);
+const norm = (t) =>
+  String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
-  function validate(f) {
-    const e = {};
-    if (f.nome.trim().length < 2) e.nome = "Digite seu nome.";
-    if (!EMAIL_RE.test(f.email.trim())) e.email = "Digite um email válido, como nome@email.com.";
-    if (!f.nasc) e.nasc = "Informe sua data de nascimento.";
-    else if (f.nasc > today() || f.nasc < "1900-01-01") e.nasc = "Use uma data de nascimento válida.";
-    return e;
+function lerContas() {
+  try {
+    const lista = JSON.parse(localStorage.getItem("sw-contas") || "[]");
+    return Array.isArray(lista) ? lista : [];
+  } catch {
+    return [];
   }
+}
 
-  export default function SafeWayLogin({ onLogin }) {
-    const [theme, setTheme] = useState(() => {
-      try { return localStorage.getItem("sw-theme") === '"light"' ? "light" : "dark"; } catch { return "dark"; }
-    });
-    const [f, setF] = useState({ nome: "", email: "", nasc: "", receberEmail: true });
-    const [err, setErr] = useState({});
-    const [touched, setTouched] = useState({});
-    const [user, setUser] = useState(null);
+function salvarContas(contas) {
+  try { localStorage.setItem("sw-contas", JSON.stringify(contas)); } catch { /* sem armazenamento */ }
+}
 
-    const set = (k) => (e) => {
-      const next = { ...f, [k]: e.target.value };
-      setF(next);
-      if (touched[k]) setErr(validate(next));
-    };
-    const blur = (k) => () => { setTouched({ ...touched, [k]: true }); setErr(validate(f)); };
+async function hashSenha(email, senha) {
+  const texto = `${String(email).trim().toLowerCase()}:${senha}`;
+  if (globalThis.crypto?.subtle) {
+    const bytes = new TextEncoder().encode(texto);
+    const resumo = await globalThis.crypto.subtle.digest("SHA-256", bytes);
+    return [...new Uint8Array(resumo)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  return "b64:" + btoa(unescape(encodeURIComponent(texto)));
+}
 
-    const finish = (u) => {
-      try { localStorage.setItem("sw-user", JSON.stringify(u)); } catch {}
-      if (onLogin) onLogin(u); else setUser(u);
-    };
-    const submit = () => {
-      const e = validate(f);
-      setErr(e);
-      setTouched({ nome: true, email: true, nasc: true });
-      if (Object.keys(e).length) return;
-      finish({ nome: f.nome.trim(), email: f.email.trim(), nasc: f.nasc, receberEmail: f.receberEmail, provider: "email" });
-    };
-    // Ponto de integração: troque pelo fluxo real de OAuth do Google.
-    const google = () => finish({ nome: "Conta Google", email: "", nasc: "", receberEmail: f.receberEmail, provider: "google" });
-    const enterGuest = () => {
-      const u = { guest: true, nome: "Visitante", provider: "guest" };
-      if (onLogin) onLogin(u); else setUser(u);
-    };
-    const toggleTheme = () => {
-      const t = theme === "dark" ? "light" : "dark";
-      setTheme(t);
-      try { localStorage.setItem("sw-theme", JSON.stringify(t)); } catch {}
-    };
+function validarCadastro(f, contas) {
+  const e = {};
+  if (f.nome.trim().length < 2) e.nome = "Digite seu nome.";
+  if (!EMAIL_RE.test(f.email.trim())) e.email = "Digite um email válido, como nome@email.com.";
+  else if (contas.some((c) => c.email.toLowerCase() === f.email.trim().toLowerCase()))
+    e.email = "Este email já está cadastrado. Faça login.";
+  if (!f.nasc) e.nasc = "Informe sua data de nascimento.";
+  else if (f.nasc > today() || f.nasc < "1900-01-01") e.nasc = "Use uma data de nascimento válida.";
+  if (f.senha.length < 6) e.senha = "A senha deve ter pelo menos 6 caracteres.";
+  if (f.confirmar !== f.senha) e.confirmar = "As senhas não são iguais.";
+  return e;
+}
 
-    const field = (k) => ({
-      value: f[k], onChange: set(k), onBlur: blur(k),
-      "aria-invalid": !!(touched[k] && err[k]), "aria-describedby": touched[k] && err[k] ? `err-${k}` : undefined,
-    });
-    const Err = ({ k }) => touched[k] && err[k] ? <div className="err" id={`err-${k}`} role="alert">{err[k]}</div> : null;
+function Mapa() {
+  return (
+    <div className="swl-mapa" aria-hidden="true">
+      <MapContainer
+        center={[-29.9177, -51.1832]}
+        zoom={14}
+        zoomControl={false}
+        dragging={false}
+        scrollWheelZoom={false}
+        doubleClickZoom={false}
+        touchZoom={false}
+        keyboard={false}
+        attributionControl={false}
+        className="swl-mapa-leaflet"
+      >
+        <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+      </MapContainer>
+      <div className="swl-mapa-vidro" />
+      <small className="swl-mapa-credito">© OpenStreetMap</small>
+    </div>
+  );
+}
 
-    return (
-      <div className="swl" data-theme={theme}>
-        <style>{CSS}</style>
-        <button className="ico theme" onClick={toggleTheme} aria-label="Alternar modo claro/escuro">{theme === "dark" ? "☾" : "☀"}</button>
+export default function SafeWayLogin({ onLogin }) {
+  const [modo, setModo] = useState("login"); // "login" | "cadastro"
+  const [enviando, setEnviando] = useState(false);
 
-        <div className="box">
-          {user ? (
-            <>
-              <div className="logo" />
-              <h1>Bem-vindo, {user.nome}</h1>
-              <p className="sub">Login feito. Agora é só abrir o mural do seu bairro.</p>
-              <button className="pill gradbtn" onClick={() => setUser(null)}>Ir para o mural</button>
-            </>
-          ) : (
-            <>
-              <div className="brand"><div className="logo" /><b>Safe<span>Way</span></b></div>
-              <h1>Fazer Login</h1>
+  // Login
+  const [lg, setLg] = useState({ id: "", senha: "" });
+  const [erroLogin, setErroLogin] = useState("");
 
-              <div className="fld">
-                <input type="text" placeholder="Nome:" autoComplete="name" aria-label="Nome" {...field("nome")} />
-                <Err k="nome" />
-              </div>
-              <div className="fld">
-                <input type="email" placeholder="Email:" autoComplete="email" aria-label="Email" {...field("email")} />
-                <Err k="email" />
-              </div>
-              <div className="fld">
-                <label className="dateWrap">
-                  <span>Data de Nascimento:</span>
-                  <input type="date" max={today()} autoComplete="bday" {...field("nasc")} />
-                </label>
-                <Err k="nasc" />
-              </div>
+  // Cadastro
+  const [f, setF] = useState({ nome: "", email: "", nasc: "", senha: "", confirmar: "", receberEmail: true });
+  const [err, setErr] = useState({});
+  const [touched, setTouched] = useState({});
+  const [aviso, setAviso] = useState("");
 
-              <div className="or" />
+  const trocarModo = (novo) => {
+    setModo(novo);
+    setErroLogin("");
+    setErr({});
+    setTouched({});
+    setAviso("");
+  };
 
-              <button className="pill gbtn" onClick={google}>Continuar com Google <b>G</b></button>
+  const concluir = (u) => {
+    try { localStorage.setItem("sw-user", JSON.stringify(u)); } catch { /* sem armazenamento */ }
+    onLogin?.(u);
+  };
 
-              <div className="mail">
-                <span id="mail-lbl">Receber email para ocorrências perto de onde eu moro:</span>
-                <button className={"tgl" + (f.receberEmail ? " on" : "")} role="switch" aria-checked={f.receberEmail}
-                  aria-labelledby="mail-lbl" onClick={() => setF({ ...f, receberEmail: !f.receberEmail })} />
-              </div>
-
-              <button className="pill gradbtn go" onClick={submit}>Fazer Login</button>
-              <button className="link" onClick={enterGuest}>Navegar sem login</button>
-              <p className="hint">Como visitante você vê o mural e o mapa, mas não registra, comenta nem fixa alfinetes.</p>
-            </>
-          )}
-        </div>
-      </div>
+  /* ---------- Login ---------- */
+  const entrar = async (ev) => {
+    ev.preventDefault();
+    setAviso("");
+    const id = lg.id.trim();
+    if (!id || !lg.senha) {
+      setErroLogin("Preencha o nome e a senha.");
+      return;
+    }
+    setEnviando(true);
+    const contas = lerContas();
+    const candidatas = contas.filter(
+      (c) => norm(c.nome) === norm(id) || c.email.toLowerCase() === id.toLowerCase()
     );
-  }
+    if (!candidatas.length) {
+      setEnviando(false);
+      setErroLogin("Não encontramos essa conta. Cadastre-se para entrar.");
+      return;
+    }
+    let conta = null;
+    for (const c of candidatas) {
+      if ((await hashSenha(c.email, lg.senha)) === c.senhaHash) { conta = c; break; }
+    }
+    setEnviando(false);
+    if (!conta) {
+      setErroLogin("Nome ou senha incorretos.");
+      return;
+    }
+    setErroLogin("");
+    concluir({
+      nome: conta.nome,
+      email: conta.email,
+      nasc: conta.nasc,
+      receberEmail: conta.receberEmail,
+      provider: "email",
+    });
+  };
 
-  const CSS = `
-  .swl{--bg:#000;--card:#000;--fg:#fff;--mut:#a3a3a3;--line:rgba(255,255,255,.75);--soft:rgba(255,255,255,.14);--p1:#5424bb;--p2:#c59dff;--err:#f87171;
-  --glow:radial-gradient(ellipse 90% 220% at 100% 100%,#c59dff 0,#5424bb 17%,#000 45%);--edge:linear-gradient(90deg,#000,#5424bb 50%,#c59dff);
-  position:relative;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:3.5rem 1rem 1.5rem;background:var(--bg);color:var(--fg);
-  font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}
-  .swl[data-theme="light"]{--bg:#f5f3fa;--card:#fff;--fg:#14101f;--mut:#605a70;--line:rgba(20,16,31,.6);--soft:rgba(20,16,31,.12);--err:#dc2626;
-  --glow:radial-gradient(ellipse 90% 220% at 100% 100%,#c59dff 0,#b79cf2 17%,#fff 45%);--edge:linear-gradient(90deg,#fff,#b79cf2 50%,#c59dff)}
-  .swl *{box-sizing:border-box}
-  .swl button,.swl input{font:inherit;color:inherit}
-  .swl button{cursor:pointer}
-  .swl :focus-visible{outline:2px solid var(--p2);outline-offset:2px}
-  .swl .ico{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:transparent;display:grid;place-items:center;font-size:1rem;padding:0}
-  .swl .theme{position:absolute;top:1rem;right:1rem;z-index:2}
-  .swl .box{position:relative;overflow:hidden;width:min(380px,100%);text-align:center;padding:1.6rem 1.5rem 1.5rem;border:1px solid transparent;border-radius:22px;
-  background:linear-gradient(var(--card),var(--card)) padding-box,var(--edge) border-box}
-  .swl .box::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at 100% 100%,#c59dff 0,#5424bb 14%,transparent 42%)}
-  .swl .box>*{position:relative;z-index:1}
-  .swl .brand{display:flex;align-items:center;justify-content:center;gap:.5rem;font-size:1.1rem}
-  .swl .brand span{color:var(--p2)}
-  .swl .logo{width:30px;height:30px;border-radius:50%;background:conic-gradient(from 20deg,#67e8f9,#a78bfa,#c026d3,#67e8f9);margin:0 auto}
-  .swl .brand .logo{margin:0}
-  .swl h1{font-weight:500;font-size:1.6rem;margin:.9rem 0 1.1rem}
-  .swl .sub{color:var(--mut);font-size:.85rem;margin:0 0 1.2rem}
-  .swl .fld{margin:.55rem 0;text-align:left}
-  .swl input[type=text],.swl input[type=email],.swl .dateWrap{display:flex;align-items:center;gap:.6rem;width:100%;border:1px solid var(--line);border-radius:999px;background:transparent;padding:.6rem 1rem;font-size:.85rem}
-  .swl input[type=text],.swl input[type=email]{outline:0}
-  .swl input::placeholder{color:var(--fg);opacity:.85}
-  .swl .dateWrap span{white-space:nowrap}
-  .swl .dateWrap input{flex:1;min-width:0;border:0;background:transparent;outline:0;font-size:.85rem;color-scheme:dark}
-  .swl[data-theme="light"] .dateWrap input{color-scheme:light}
-  .swl [aria-invalid="true"],.swl .fld:has([aria-invalid="true"]) .dateWrap{border-color:var(--err)}
-  .swl .err{color:var(--err);font-size:.72rem;margin:.3rem 0 0 1rem}
-  .swl .or{border-top:1px dashed var(--line);margin:1.3rem 0}
-  .swl .pill{border:1px solid var(--line);border-radius:999px;background:transparent;padding:.6rem 1.1rem;font-size:.85rem;display:inline-flex;align-items:center;gap:.4rem;white-space:nowrap}
-  .swl .gbtn{width:100%;justify-content:space-between}
-  .swl .gradbtn{border:1px solid transparent;background:var(--glow) padding-box,var(--edge) border-box;color:var(--fg)}
-  .swl .go{margin-top:1.2rem;min-width:150px;justify-content:center}
-  .swl .mail{display:flex;align-items:center;justify-content:space-between;gap:.8rem;font-size:.75rem;text-align:left;margin-top:1rem}
-  .swl .tgl{width:40px;height:22px;border-radius:999px;background:var(--soft);border:1px solid var(--line);position:relative;padding:0;flex:none}
-  .swl .tgl::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
-  .swl .tgl.on{background:var(--p1)}.swl .tgl.on::after{left:20px}
+  /* ---------- Cadastro ---------- */
+  const set = (k) => (e) => {
+    const next = { ...f, [k]: e.target.value };
+    setF(next);
+    if (touched[k]) setErr(validarCadastro(next, lerContas()));
+  };
+  const blur = (k) => () => {
+    setTouched({ ...touched, [k]: true });
+    setErr(validarCadastro(f, lerContas()));
+  };
+  const campo = (k) => ({
+    value: f[k],
+    onChange: set(k),
+    onBlur: blur(k),
+    "aria-invalid": !!(touched[k] && err[k]),
+    "aria-describedby": touched[k] && err[k] ? `err-${k}` : undefined,
+  });
+  const Erro = ({ k }) =>
+    touched[k] && err[k] ? <div className="err" id={`err-${k}`} role="alert">{err[k]}</div> : null;
 
-  .swl .link{display:block;margin:1rem auto 0;background:none;border:0;text-decoration:underline;text-underline-offset:3px;font-size:.85rem}
-  .swl .hint{color:var(--mut);font-size:.7rem;margin:.4rem 0 0}
-  @media(max-width:420px){
-    .swl .box{padding:1.3rem 1.1rem}
-    .swl h1{font-size:1.35rem}
-    .swl .dateWrap{flex-wrap:wrap;border-radius:18px;padding:.55rem .9rem}
-    .swl .gbtn{white-space:normal;text-align:left}
-  }
-  @media(prefers-reduced-motion:reduce){.swl .tgl::after{transition:none}}
-  `;
+  const cadastrar = async (ev) => {
+    ev.preventDefault();
+    const contas = lerContas();
+    const e = validarCadastro(f, contas);
+    setErr(e);
+    setTouched({ nome: true, email: true, nasc: true, senha: true, confirmar: true });
+    if (Object.keys(e).length) return;
+    setEnviando(true);
+    const email = f.email.trim();
+    const conta = {
+      nome: f.nome.trim(),
+      email,
+      nasc: f.nasc,
+      receberEmail: f.receberEmail,
+      senhaHash: await hashSenha(email, f.senha),
+    };
+    salvarContas([...contas, conta]);
+    setEnviando(false);
+    concluir({
+      nome: conta.nome,
+      email: conta.email,
+      nasc: conta.nasc,
+      receberEmail: conta.receberEmail,
+      provider: "email",
+    });
+  };
+
+  /* ---------- Extras ---------- */
+  const visitante = () => onLogin?.({ guest: true, nome: "Visitante", provider: "guest" });
+  // O acesso com Google exige a integração real de OAuth; até lá, não libera ninguém.
+  const google = () => {
+    setErroLogin("");
+    setAviso("O acesso com Google ainda não está disponível. Use o login com nome e senha.");
+  };
+
+  const botoesExtras = (
+    <>
+      <button type="button" className="swl-link" onClick={visitante}>Navegar sem Login</button>
+      <button type="button" className="swl-pill swl-google" onClick={google}>
+        Continuar com Google <b>G</b>
+      </button>
+      {aviso && <p className="swl-aviso" role="status">{aviso}</p>}
+    </>
+  );
+
+  return (
+    <div className="swl">
+      <Mapa />
+
+      <main className="swl-painel">
+        <div className="swl-marca">
+          <img src={logo} alt="" className="swl-logo" />
+          <b>Safe<span>Way</span></b>
+        </div>
+
+        {modo === "login" ? (
+          <form className="swl-form swl-form-login" onSubmit={entrar} noValidate>
+            <h1>Fazer Login</h1>
+
+            <input
+              className="swl-campo"
+              type="text"
+              placeholder="Nome:"
+              aria-label="Nome ou email"
+              autoComplete="username"
+              value={lg.id}
+              onChange={(e) => setLg({ ...lg, id: e.target.value })}
+            />
+            <input
+              className="swl-campo"
+              type="password"
+              placeholder="Senha:"
+              aria-label="Senha"
+              autoComplete="current-password"
+              value={lg.senha}
+              onChange={(e) => setLg({ ...lg, senha: e.target.value })}
+            />
+            {erroLogin && <div className="err" role="alert">{erroLogin}</div>}
+
+            <button type="submit" className="swl-pill swl-enviar" disabled={enviando}>
+              {enviando ? "Entrando..." : "Entrar"}
+            </button>
+
+            <div className="swl-ou" />
+            {botoesExtras}
+
+            <p className="swl-troca">
+              Ainda não tem conta?{" "}
+              <button type="button" onClick={() => trocarModo("cadastro")}>Cadastre-se</button>
+            </p>
+          </form>
+        ) : (
+          <form className="swl-form swl-form-cadastro" onSubmit={cadastrar} noValidate>
+            <h1>Cadastre-se</h1>
+
+            <div className="swl-grade">
+              <div className="swl-fld">
+                <input className="swl-campo" type="text" placeholder="Nome:" aria-label="Nome" autoComplete="name" {...campo("nome")} />
+                <Erro k="nome" />
+              </div>
+              <div className="swl-fld">
+                <input className="swl-campo" type="email" placeholder="Email:" aria-label="Email" autoComplete="email" {...campo("email")} />
+                <Erro k="email" />
+              </div>
+              <div className="swl-fld swl-fld-data">
+                <label className="swl-campo swl-data">
+                  <span>Data de Nascimento:</span>
+                  <input type="date" max={today()} autoComplete="bday" {...campo("nasc")} />
+                </label>
+                <Erro k="nasc" />
+              </div>
+            </div>
+
+            <div className="swl-ou swl-ou-largo" />
+
+            <div className="swl-grade">
+              <div className="swl-fld">
+                <input className="swl-campo" type="password" placeholder="Senha:" aria-label="Senha" autoComplete="new-password" {...campo("senha")} />
+                <Erro k="senha" />
+              </div>
+              <div className="swl-fld">
+                <input className="swl-campo" type="password" placeholder="Confirmar Senha:" aria-label="Confirmar senha" autoComplete="new-password" {...campo("confirmar")} />
+                <Erro k="confirmar" />
+              </div>
+            </div>
+
+            <div className="swl-email">
+              <span id="swl-mail-lbl">Receber email para ocorrências perto de onde eu moro:</span>
+              <button
+                type="button"
+                className={"swl-tgl" + (f.receberEmail ? " on" : "")}
+                role="switch"
+                aria-checked={f.receberEmail}
+                aria-labelledby="swl-mail-lbl"
+                onClick={() => setF({ ...f, receberEmail: !f.receberEmail })}
+              />
+            </div>
+
+            <button type="submit" className="swl-pill swl-enviar" disabled={enviando}>
+              {enviando ? "Cadastrando..." : "Cadastrar"}
+            </button>
+
+            {botoesExtras}
+
+            <p className="swl-troca">
+              Já tem conta?{" "}
+              <button type="button" onClick={() => trocarModo("login")}>Fazer Login</button>
+            </p>
+          </form>
+        )}
+      </main>
+    </div>
+  );
+}

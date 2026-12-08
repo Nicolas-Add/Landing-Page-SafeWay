@@ -41,6 +41,7 @@ export default function NavBar({
   onBuscar,
   onAlterarIdioma,
   onAbrirModeracao,
+  onAbrirPrefeitura,
 }) {
   const { t, idioma } = useIdioma();
   const [menuAberto, setMenuAberto] = useState(false);
@@ -151,7 +152,11 @@ export default function NavBar({
           aria-label={t('nav.menu')}
           aria-expanded={menuAberto}
         >
-          ☰
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
         </button>
 
         <div className="navbar-logo">
@@ -173,7 +178,8 @@ export default function NavBar({
           {(
             abaAtiva === 'mural' ||
             abaAtiva === 'perfil' ||
-            abaAtiva === 'moderacao'
+            abaAtiva === 'moderacao' ||
+            abaAtiva === 'prefeitura'
           ) && (
             <button
               className="nav-item"
@@ -316,6 +322,21 @@ export default function NavBar({
                     ? t('nav.adminPanel')
                     : t('nav.moderation')}</span>
                   <span>✓</span>
+                </button>
+              </section>
+              <div className="menu-divisor" />
+            </>
+          )}
+
+          {usuario?.role === 'prefeitura' && (
+            <>
+              <section className="menu-secao">
+                <button className="menu-link" onClick={() => {
+                  setMenuAberto(false);
+                  onAbrirPrefeitura?.();
+                }}>
+                  <span>Painel da Prefeitura</span>
+                  <span>▦</span>
                 </button>
               </section>
               <div className="menu-divisor" />
