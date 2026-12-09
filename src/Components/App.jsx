@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import SafeWayLogin from './Login.jsx';
 import Formulario from './Formulario.jsx';
@@ -9,67 +9,73 @@ import Perfil from './Perfil.jsx';
 import Moderacao from './Moderacao.jsx';
 import SafeWayPainel from './SafeWayPainel.jsx';
 import { IdiomaContext, criarT } from './i18n.js';
+import { api, lerToken, salvarToken } from '../api.js';
 import './tema.css';
 
-function lerUsuarioSalvo() {
-  try {
-    const salvo = localStorage.getItem('sw-user');
-    if (!salvo) return null;
-    const usuario = JSON.parse(salvo);
-    const email = String(usuario?.email || '').toLowerCase();
-    if (email === 'admin@gmail.com') return { ...usuario, role: 'admin' };
-    if (email === 'prefeitura@safeway.com') return { ...usuario, role: 'prefeitura' };
-    const usuarios = JSON.parse(localStorage.getItem('sw-users') || '[]');
-    const cadastro = Array.isArray(usuarios) ? usuarios.find((u) => String(u.email).toLowerCase() === email) : null;
-    return { ...usuario, role: cadastro?.role || usuario.role || 'user' };
-  } catch {
-    return null;
-  }
-}
+// Abas que cada perfil pode abrir (a API também valida as permissões no servidor).
+const ABAS_PERMITIDAS = {
+  user: ['mapa', 'mural', 'perfil', 'bairro'],
+  prefeitura: ['prefeitura', 'mapa', 'mural', 'perfil'],
+  moderator: ['moderacao', 'perfil'],
+  admin: ['moderacao', 'perfil'],
+};
+const abaInicial = (u) => (u?.role === 'prefeitura' ? 'prefeitura' : (u?.role === 'admin' || u?.role === 'moderator') ? 'moderacao' : 'mapa');
+const normalizar = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+// A foto de perfil não existe no modelo do banco; fica só neste navegador.
+const lerFoto = (id) => { try { return localStorage.getItem(`sw-foto-${id}`) || null; } catch { return null; } };
+const comFoto = (u) => (u && !u.guest ? { ...u, foto: lerFoto(u.id) } : u);
 
 function App() {
-  const [usuario, setUsuario] = useState(lerUsuarioSalvo);
-  const [usuariosCadastrados, setUsuariosCadastrados] = useState(() => {
-    try { const lista = JSON.parse(localStorage.getItem('sw-users') || '[]'); return Array.isArray(lista) ? lista : []; } catch { return []; }
-  });
-  useEffect(() => {
-    const email = String(usuario?.email || '').trim().toLowerCase();
-    if (!email) return;
-    const role = email === 'admin@gmail.com' ? 'admin' : email === 'prefeitura@safeway.com' ? 'prefeitura' : (usuario?.role || 'user');
-    setUsuariosCadastrados((anteriores) => {
-      const existe = anteriores.some((u) => String(u.email).toLowerCase() === email);
-      const atualizados = existe
-        ? anteriores.map((u) => String(u.email).toLowerCase() === email ? { ...u, nome: usuario?.nome || u.nome, role } : u)
-        : [...anteriores, { nome: usuario?.nome || 'Usuário', email, role }];
-      try { localStorage.setItem('sw-users', JSON.stringify(atualizados)); } catch {}
-      return atualizados;
-    });
-  }, [usuario]);
-
+  // O usuário vem do banco (API). O navegador guarda apenas o token de sessão.
+  const [usuario, setUsuario] = useState(null);
+  const [carregandoSessao, setCarregandoSessao] = useState(() => Boolean(lerToken()));
+  const [usuariosCadastrados, setUsuariosCadastrados] = useState([]);
   const [abaAtiva, setAbaAtiva] = useState('mapa');
+
+  // Restaura a sessão ao abrir o site
+  useEffect(() => {
+    if (!lerToken()) return;
+    let ativo = true;
+    api.eu()
+      .then((u) => { if (ativo) { setUsuario(comFoto(u)); setAbaAtiva(abaInicial(u)); } })
+      .catch((erro) => { if (!erro.rede) salvarToken(''); })
+      .finally(() => { if (ativo) setCarregandoSessao(false); });
+    return () => { ativo = false; };
+  }, []);
+
+  // Administrador: lista de contas para promover/remover moderadores
+  useEffect(() => {
+    if (usuario?.role !== 'admin') return;
+    api.listarUsuarios().then(setUsuariosCadastrados).catch(() => {});
+  }, [usuario?.role, usuario?.id]);
+
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [marcadorTemporario, setMarcadorTemporario] = useState(null);
   const [busca, setBusca] = useState('');
   const [buscaEndereco, setBuscaEndereco] = useState(null);
   const [irParaBairro, setIrParaBairro] = useState(null);
 
-  // Mantém os marcadores e suas coordenadas após atualizar/reabrir o site.
-  const [ocorrenciasSalvas, setOcorrenciasSalvas] = useState(() => {
-    try {
-      const dados = JSON.parse(localStorage.getItem('sw-ocorrencias') || '[]');
-      return Array.isArray(dados) ? dados : [];
-    } catch {
-      return [];
-    }
-  });
+  // Ocorrências vindas do PostgreSQL (atualizadas a cada 60 s e ao entrar).
+  const [ocorrenciasSalvas, setOcorrenciasSalvas] = useState([]);
+  const chaveSessao = usuario ? (usuario.id ?? 'visitante') : null;
 
   useEffect(() => {
-    try {
-      localStorage.setItem('sw-ocorrencias', JSON.stringify(ocorrenciasSalvas));
-    } catch (erro) {
-      console.error('Não foi possível salvar as ocorrências no navegador:', erro);
-    }
-  }, [ocorrenciasSalvas]);
+    if (!chaveSessao) return;
+    let ativo = true;
+    const carregar = () => api.listarOcorrencias()
+      .then((lista) => { if (ativo) setOcorrenciasSalvas(lista); })
+      .catch((erro) => console.error('Não foi possível carregar as ocorrências:', erro));
+    carregar();
+    const intervalo = setInterval(carregar, 60000);
+    return () => { ativo = false; clearInterval(intervalo); };
+  }, [chaveSessao]);
+
+  // A API não expõe o email dos autores: marcamos "é minha" comparando o id.
+  const ocorrencias = useMemo(() => ocorrenciasSalvas.map((o) => ({
+    ...o,
+    usuarioEmail: usuario?.id != null && o.usuarioId === usuario.id ? usuario.email : undefined,
+  })), [ocorrenciasSalvas, usuario]);
 
   const [filtrosMapa, setFiltrosMapa] = useState({
     tipo: '',
@@ -99,42 +105,48 @@ function App() {
   }
 
   function realizarLogin(usuarioLogado) {
-    const email = String(usuarioLogado?.email || '').trim().toLowerCase();
-    const papel = email === 'admin@gmail.com'
-      ? 'admin'
-      : (usuarioLogado?.role || usuariosCadastrados.find((u) => String(u.email).toLowerCase() === email)?.role || 'user');
-    const usuarioComPapel = { ...usuarioLogado, role: papel };
-    if (email) {
-      setUsuariosCadastrados((anteriores) => {
-        const semDuplicado = anteriores.filter((u) => String(u.email).toLowerCase() !== email);
-        const atualizados = [...semDuplicado, { nome: usuarioLogado.nome, email, role: papel }];
-        try { localStorage.setItem('sw-users', JSON.stringify(atualizados)); } catch {}
-        return atualizados;
-      });
+    const logado = usuarioLogado?.guest
+      ? { ...usuarioLogado, role: 'user' }
+      : comFoto(usuarioLogado);
+    if (logado.guest) salvarToken('');
+    setUsuario(logado);
+    setAbaAtiva(abaInicial(logado));
+  }
+
+  async function alterarPapelUsuario(email, role) {
+    const alvo = usuariosCadastrados.find((u) => String(u.email).toLowerCase() === String(email).toLowerCase());
+    if (!alvo) return;
+    try {
+      await api.alterarPapel(alvo.id, role);
+      setUsuariosCadastrados((anteriores) => anteriores.map((u) => (u.id === alvo.id ? { ...u, role } : u)));
+    } catch (erro) {
+      alert(erro.message);
     }
-    setUsuario(usuarioComPapel);
-    try { localStorage.setItem('sw-user', JSON.stringify(usuarioComPapel)); } catch {}
-    setAbaAtiva('mapa');
   }
 
-  function alterarPapelUsuario(email, role) {
-    const alvo = String(email || '').toLowerCase();
-    setUsuariosCadastrados((anteriores) => {
-      const atualizados = anteriores.map((u) => String(u.email).toLowerCase() === alvo ? { ...u, role } : u);
-      try { localStorage.setItem('sw-users', JSON.stringify(atualizados)); } catch {}
-      return atualizados;
-    });
+  async function moderarOcorrencia(id, statusModeracao) {
+    try {
+      await api.moderar(id, statusModeracao);
+      setOcorrenciasSalvas((anteriores) => anteriores.map((item) => (item.id === id ? { ...item, statusModeracao } : item)));
+    } catch (erro) {
+      alert(erro.message);
+    }
   }
 
-  function moderarOcorrencia(id, statusModeracao) {
-    setOcorrenciasSalvas((anteriores) => anteriores.map((item) => item.id === id
-      ? { ...item, statusModeracao, moderadoPor: usuario?.email || '', moderadoEm: Date.now() }
-      : item));
+  async function alterarSituacao(id, situacao) {
+    try {
+      await api.alterarSituacao(id, situacao);
+      setOcorrenciasSalvas((anteriores) => anteriores.map((item) => (item.id === id ? { ...item, situacao } : item)));
+    } catch (erro) {
+      alert(erro.message);
+    }
   }
 
   function sairDaConta() {
-    localStorage.removeItem('sw-user');
+    salvarToken('');
     setUsuario(null);
+    setUsuariosCadastrados([]);
+    setOcorrenciasSalvas([]);
     setAbaAtiva('mapa');
     setMostrarFormulario(false);
     setMarcadorTemporario(null);
@@ -143,21 +155,21 @@ function App() {
     setIrParaBairro(null);
   }
 
-  function atualizarUsuario(usuarioAtualizado) {
-    const emailAnterior = usuario?.email;
-    if (emailAnterior && emailAnterior !== usuarioAtualizado.email) {
-      setOcorrenciasSalvas((anteriores) => anteriores.map((item) =>
-        item.usuarioEmail === emailAnterior
-          ? { ...item, usuarioEmail: usuarioAtualizado.email }
-          : item
-      ));
-    }
-    setUsuario(usuarioAtualizado);
+  // Salva o perfil no banco. Lança erro (mostrado pelo Perfil) se o servidor recusar.
+  async function atualizarUsuario(usuarioAtualizado) {
+    const salvo = await api.atualizarPerfil({
+      nome: usuarioAtualizado.nome,
+      email: usuarioAtualizado.email,
+      receberEmail: usuarioAtualizado.receberEmail,
+      cidade: usuarioAtualizado.cidade,
+      bairro: usuarioAtualizado.bairro,
+    });
     try {
-      localStorage.setItem('sw-user', JSON.stringify(usuarioAtualizado));
+      if (usuarioAtualizado.foto) localStorage.setItem(`sw-foto-${salvo.id}`, usuarioAtualizado.foto);
     } catch (erro) {
-      console.error('Não foi possível atualizar o usuário:', erro);
+      console.error('Não foi possível guardar a foto neste navegador:', erro);
     }
+    setUsuario({ ...salvo, foto: usuarioAtualizado.foto || lerFoto(salvo.id) });
   }
 
   function registrarOcorrencia() {
@@ -175,6 +187,7 @@ function App() {
   }
 
   function trocarAba(aba) {
+    if (!(ABAS_PERMITIDAS[usuario?.role] || ABAS_PERMITIDAS.user).includes(aba)) return;
     if (aba === 'bairro') {
       if (!usuario?.bairro?.trim()) {
         alert(t('a.addNeighborhood'));
@@ -212,27 +225,44 @@ function App() {
     setMostrarFormulario(false);
   }
 
-  function salvarNovaOcorrencia(novaOcorrencia) {
+  // Devolve true se salvou (o Formulario só limpa os campos nesse caso).
+  async function salvarNovaOcorrencia(novaOcorrencia) {
     const lat = marcadorTemporario?.lat ?? novaOcorrencia.lat;
     const lng = marcadorTemporario?.lng ?? novaOcorrencia.lng;
-    const ocorrenciaComCoordenadas = {
-      ...novaOcorrencia,
-      id: novaOcorrencia.id || Date.now(),
-      lat: Number(lat),
-      lng: Number(lng),
-      usuarioEmail: usuario?.email || null,
-      usuarioNome: usuario?.nome || 'Visitante',
-      statusModeracao: novaOcorrencia.statusModeracao || 'Em análise',
-    };
-
-    setOcorrenciasSalvas((prev) => [...prev, ocorrenciaComCoordenadas]);
-    setMarcadorTemporario(null);
-    setMostrarFormulario(false);
+    try {
+      const criada = await api.criarOcorrencia({
+        titulo: novaOcorrencia.titulo,
+        tipo: novaOcorrencia.tipo,
+        desc: novaOcorrencia.desc,
+        local: novaOcorrencia.local,
+        lat: Number(lat),
+        lng: Number(lng),
+        cidade: novaOcorrencia.cidade,
+        bairro: novaOcorrencia.bairro,
+        fonte: novaOcorrencia.fonte,
+        oculto: Boolean(novaOcorrencia.oculto),
+        imagem: novaOcorrencia.imagem || '',
+        ts: novaOcorrencia.ts,
+      });
+      setOcorrenciasSalvas((prev) => [criada, ...prev]);
+      setMarcadorTemporario(null);
+      setMostrarFormulario(false);
+      return true;
+    } catch (erro) {
+      alert(erro.message);
+      return false;
+    }
   }
 
-  function apagarOcorrencia(id) {
+  async function apagarOcorrencia(id) {
     const confirmar = window.confirm(t('a.confirmDelete'));
     if (!confirmar) return;
+    try {
+      await api.apagarOcorrencia(id);
+    } catch (erro) {
+      alert(erro.message);
+      return;
+    }
     setOcorrenciasSalvas((anteriores) => anteriores.filter((item) => item.id !== id));
     setIdsSalvos((anteriores) => {
       const atualizados = anteriores.filter((itemId) => itemId !== id);
@@ -242,21 +272,21 @@ function App() {
   }
 
   // Adiciona o comentário SOMENTE na ocorrência comentada (não duplica nenhum card).
-  function comentarOcorrencia(id, texto) {
+  async function comentarOcorrencia(id, texto) {
     if (usuario?.guest) {
       alert(t('a.guestComment'));
       return;
     }
-    const comentario = {
-      nome: usuario?.nome || 'Usuário',
-      texto,
-      ts: Date.now(),
-    };
-    setOcorrenciasSalvas((anteriores) => anteriores.map((item) =>
-      item.id === id
-        ? { ...item, comments: [...(item.comments || []), comentario] }
-        : item
-    ));
+    try {
+      const comentario = await api.comentar(id, texto);
+      setOcorrenciasSalvas((anteriores) => anteriores.map((item) =>
+        item.id === id
+          ? { ...item, comments: [...(item.comments || []), comentario] }
+          : item
+      ));
+    } catch (erro) {
+      alert(erro.message);
+    }
   }
 
   function alternarSalvo(id) {
@@ -277,6 +307,7 @@ function App() {
     });
   }
 
+  if (carregandoSessao) return <div className="aplicativo tema-escuro" style={{ minHeight: '100vh' }} aria-busy="true" />;
   if (!usuario) return <SafeWayLogin onLogin={realizarLogin} />;
 
   return (
@@ -306,7 +337,7 @@ function App() {
         <section className={`pagina-mapa ${abaAtiva !== 'mapa' ? 'pagina-oculta' : ''}`}>
           <Mapa
             marcadorTemporario={marcadorTemporario}
-            ocorrenciasSalvas={ocorrenciasSalvas}
+            ocorrenciasSalvas={ocorrencias}
             visivel={abaAtiva === 'mapa'}
             onMoverMarcador={setMarcadorTemporario}
             filtros={filtrosMapa}
@@ -322,7 +353,7 @@ function App() {
 
         <section className={`pagina-mural ${abaAtiva !== 'mural' ? 'pagina-oculta' : ''}`}>
           <Mural
-            ocorrenciasSalvas={ocorrenciasSalvas}
+            ocorrenciasSalvas={ocorrencias}
             usuarioEmail={usuario?.email}
             onApagarOcorrencia={apagarOcorrencia}
             onComentar={comentarOcorrencia}
@@ -332,7 +363,7 @@ function App() {
         <section className={`pagina-perfil-area ${abaAtiva !== 'perfil' ? 'pagina-oculta' : ''}`}>
           <Perfil
             usuario={usuario}
-            ocorrencias={ocorrenciasSalvas}
+            ocorrencias={ocorrencias}
             onSair={sairDaConta}
             onApagarOcorrencia={apagarOcorrencia}
             onAtualizarUsuario={atualizarUsuario}
@@ -343,15 +374,16 @@ function App() {
         <section className={`pagina-prefeitura ${abaAtiva !== 'prefeitura' ? 'pagina-oculta' : ''}`}>
           {usuario?.role === 'prefeitura' && (
             <SafeWayPainel
-              ocorrencias={ocorrenciasSalvas}
-              onAlterarSituacao={(id, situacao) => setOcorrenciasSalvas((anteriores) => anteriores.map((item) => item.id === id ? { ...item, situacao } : item))}
+              prefeitura={usuario.prefeitura}
+              ocorrencias={ocorrencias.filter((o) => normalizar(o.cidade) === normalizar(usuario.prefeitura?.cidade))}
+              onAlterarSituacao={alterarSituacao}
             />
           )}
         </section>
 
         <section className={`pagina-moderacao ${abaAtiva !== 'moderacao' ? 'pagina-oculta' : ''}`}>
           {(usuario?.role === 'admin' || usuario?.role === 'moderator') && (
-            <Moderacao usuario={usuario} usuarios={usuariosCadastrados} ocorrencias={ocorrenciasSalvas}
+            <Moderacao usuario={usuario} usuarios={usuariosCadastrados} ocorrencias={ocorrencias}
               onAlterarPapel={alterarPapelUsuario} onModerarOcorrencia={moderarOcorrencia} />
           )}
         </section>

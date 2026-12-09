@@ -74,7 +74,7 @@ function GraficoBarras({ dados, bairros }) {
   );
 }
 
-export default function SafeWayPainel({ ocorrencias = [], onAlterarSituacao }) {
+export default function SafeWayPainel({ ocorrencias = [], onAlterarSituacao, prefeitura }) {
   const [periodoGrafico, setPeriodoGrafico] = useState('6');
   const [cidade, setCidade] = useState('');
   const [bairro, setBairro] = useState('');
@@ -135,7 +135,7 @@ export default function SafeWayPainel({ ocorrencias = [], onAlterarSituacao }) {
     <div className="sw-prefeitura">
       <div className="sw-pref-conteudo">
         <header className="sw-pref-cabecalho">
-          <div><h1>Olá, Gestor!</h1><p>Confira o Dashboard de Ocorrências da sua cidade</p></div>
+          <div><h1>Olá, Gestor!</h1><p>{prefeitura?.cidade ? `Confira o Dashboard de Ocorrências de ${prefeitura.cidade}` : 'Confira o Dashboard de Ocorrências da sua cidade'}</p></div>
           <div className="sw-pref-atualizacao"><i />Atualizado em {new Date().toLocaleDateString('pt-BR')} <span aria-hidden="true">⟳</span></div>
         </header>
 
@@ -207,7 +207,6 @@ export default function SafeWayPainel({ ocorrencias = [], onAlterarSituacao }) {
             </div>
           )}
         </section>
-        <p className="sw-pref-aviso">Painel demonstrativo com os registros disponíveis neste navegador. Para gestão municipal oficial, os dados devem ser conectados a uma API e banco compartilhados.</p>
       </div>
     </div>
   );

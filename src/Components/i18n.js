@@ -66,7 +66,7 @@ const T = {
     'nav.false': 'Falsa',
     'nav.underReview': 'Em análise',
     'nav.attachedImage': 'Imagem anexada à ocorrência',
-    'nav.moderationWarning': 'A moderação deste protótipo utiliza armazenamento local do navegador. As permissões e decisões não são protegidas por um servidor e podem ser alteradas por quem tiver acesso ao dispositivo.',
+    'nav.moderationWarning': 'As decisões de moderação são salvas no servidor e valem para todos os usuários.',
 
     'cat.obras': 'Obras e infraestrutura',
     'cat.serv': 'Serviços Urbanos',
@@ -226,7 +226,7 @@ const T = {
     'nav.false': 'False',
     'nav.underReview': 'Under review',
     'nav.attachedImage': 'Image attached to the report',
-    'nav.moderationWarning': 'This prototype uses local browser storage. Permissions and decisions are not protected by a server and can be changed by anyone with access to the device.',
+    'nav.moderationWarning': 'Moderation decisions are saved on the server and apply to all users.',
 
     'cat.obras': 'Works and infrastructure',
     'cat.serv': 'Urban services',
@@ -386,7 +386,7 @@ const T = {
     'nav.false': 'Falso',
     'nav.underReview': 'En revisión',
     'nav.attachedImage': 'Imagen adjunta al reporte',
-    'nav.moderationWarning': 'Este prototipo utiliza almacenamiento local del navegador. Los permisos y las decisiones no están protegidos por un servidor y pueden ser modificados por quien tenga acceso al dispositivo.',
+    'nav.moderationWarning': 'Las decisiones de moderación se guardan en el servidor y valen para todos los usuarios.',
 
     'cat.obras': 'Obras e infraestructura',
     'cat.serv': 'Servicios urbanos',

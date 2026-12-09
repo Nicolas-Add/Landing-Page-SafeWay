@@ -4,4 +4,10 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  server: {
+    // Em desenvolvimento, as chamadas /api vão para o back-end Java (porta 8081).
+    proxy: {
+      '/api': 'http://localhost:8081',
+    },
+  },
 })

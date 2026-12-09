@@ -143,7 +143,7 @@ function Formulario({
     }
   }
 
-  function enviarFormulario(event) {
+  async function enviarFormulario(event) {
     event.preventDefault();
 
     if (!titulo.trim()) {
@@ -211,7 +211,9 @@ function Formulario({
       comments: [],
     };
 
-    onSalvarOcorrencia(novaOcorrencia);
+    // O App devolve false se o servidor recusar; nesse caso mantemos o formulário preenchido.
+    const salvou = await onSalvarOcorrencia(novaOcorrencia);
+    if (salvou === false) return;
 
     limparCampos();
     onClose();

@@ -44,6 +44,15 @@ export default function NavBar({
   onAbrirPrefeitura,
 }) {
   const { t, idioma } = useIdioma();
+
+  // Cada perfil enxerga só o que precisa:
+  //  - usuário comum: mapa, mural, registrar ocorrência, filtros e perfil
+  //  - moderador/admin: somente a área de moderação (sem mapa, busca, registro ou filtros)
+  //  - prefeitura: painel, mapa e mural para acompanhamento (sem registrar, sem "meu bairro")
+  const papel = usuario?.role;
+  const ehMod = papel === 'admin' || papel === 'moderator';
+  const ehPref = papel === 'prefeitura';
+  const ehComum = !ehMod && !ehPref;
   const [menuAberto, setMenuAberto] = useState(false);
   const [buscaMobileAberta, setBuscaMobileAberta] = useState(false);
   const inputBuscaRef = useRef(null);
@@ -165,104 +174,145 @@ export default function NavBar({
 
         
         <div className="navbar-links">
-
-          <button
-            className={`nav-item ${
-              abaAtiva === 'mapa' ? 'ativo' : ''
-            }`}
-            onClick={() => setAbaAtiva('bairro')}
-          >
-            {t('nav.myNeighborhood')}
-          </button>
-
-          {(
-            abaAtiva === 'mural' ||
-            abaAtiva === 'perfil' ||
-            abaAtiva === 'moderacao' ||
-            abaAtiva === 'prefeitura'
-          ) && (
-            <button
-              className="nav-item"
-              onClick={() => setAbaAtiva('mapa')}
-            >
-              {t('nav.map')}
-            </button>
-          )}
-
-          {abaAtiva !== 'mural' && (
+          {ehComum && (
+            <>
+  
             <button
               className={`nav-item ${
-                abaAtiva === 'mural' ? 'ativo' : ''
+                abaAtiva === 'mapa' ? 'ativo' : ''
               }`}
-              onClick={() => setAbaAtiva('mural')}
+              onClick={() => setAbaAtiva('bairro')}
             >
-              {t('nav.wall')}
+              {t('nav.myNeighborhood')}
+            </button>
+  
+            {(
+              abaAtiva === 'mural' ||
+              abaAtiva === 'perfil' ||
+              abaAtiva === 'moderacao' ||
+              abaAtiva === 'prefeitura'
+            ) && (
+              <button
+                className="nav-item"
+                onClick={() => setAbaAtiva('mapa')}
+              >
+                {t('nav.map')}
+              </button>
+            )}
+  
+            {abaAtiva !== 'mural' && (
+              <button
+                className={`nav-item ${
+                  abaAtiva === 'mural' ? 'ativo' : ''
+                }`}
+                onClick={() => setAbaAtiva('mural')}
+              >
+                {t('nav.wall')}
+              </button>
+            )}
+            </>
+          )}
+
+          {ehMod && (
+            <button
+              className={`nav-item ${abaAtiva === 'moderacao' ? 'ativo' : ''}`}
+              onClick={() => setAbaAtiva('moderacao')}
+            >
+              {papel === 'admin' ? t('nav.adminPanel') : t('nav.moderation')}
             </button>
           )}
 
+          {ehPref && (
+            <>
+              <button
+                className={`nav-item ${abaAtiva === 'prefeitura' ? 'ativo' : ''}`}
+                onClick={() => setAbaAtiva('prefeitura')}
+              >
+                Painel da Prefeitura
+              </button>
+              <button
+                className={`nav-item ${abaAtiva === 'mapa' ? 'ativo' : ''}`}
+                onClick={() => setAbaAtiva('mapa')}
+              >
+                {t('nav.map')}
+              </button>
+              <button
+                className={`nav-item ${abaAtiva === 'mural' ? 'ativo' : ''}`}
+                onClick={() => setAbaAtiva('mural')}
+              >
+                {t('nav.wall')}
+              </button>
+            </>
+          )}
         </div>
 
 
         <div className="navbar-acoes">
+          {!ehMod && (
+            <>
           <form
-            className="pesquisa-wrap"
-            role="search"
-            onSubmit={(e) => {
-              e.preventDefault();
-              onBuscar?.(busca);
-              setBuscaMobileAberta(false);
-            }}
-          >
-            <input
-              ref={inputBuscaRef}
-              type="text"
-              className="pesquisa"
-              placeholder={t('nav.search')}
-              value={busca}
-              onChange={(e) => onAlterarBusca?.(e.target.value)}
-              aria-label={t('nav.search')}
-            />
-            {(busca || buscaMobileAberta) && (
-              <button
-                type="button"
-                className="pesquisa-limpar"
-                onClick={() => {
-                  onAlterarBusca?.('');
-                  onBuscar?.('');
+                className="pesquisa-wrap"
+                role="search"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  onBuscar?.(busca);
                   setBuscaMobileAberta(false);
                 }}
-                aria-label={t('nav.clearSearch')}
               >
-                ×
-              </button>
-            )}
-          </form>
-
-          {!buscaMobileAberta && (
-            <button
-              type="button"
-              className="botao-lupa"
-              onClick={abrirBuscaMobile}
-              aria-label={t('nav.search')}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="11" cy="11" r="7" />
-                <line x1="16.65" y1="16.65" x2="21" y2="21" />
-              </svg>
-            </button>
+                <input
+                  ref={inputBuscaRef}
+                  type="text"
+                  className="pesquisa"
+                  placeholder={t('nav.search')}
+                  value={busca}
+                  onChange={(e) => onAlterarBusca?.(e.target.value)}
+                  aria-label={t('nav.search')}
+                />
+                {(busca || buscaMobileAberta) && (
+                  <button
+                    type="button"
+                    className="pesquisa-limpar"
+                    onClick={() => {
+                      onAlterarBusca?.('');
+                      onBuscar?.('');
+                      setBuscaMobileAberta(false);
+                    }}
+                    aria-label={t('nav.clearSearch')}
+                  >
+                    ×
+                  </button>
+                )}
+              </form>
+    
+              {!buscaMobileAberta && (
+                <button
+                  type="button"
+                  className="botao-lupa"
+                  onClick={abrirBuscaMobile}
+                  aria-label={t('nav.search')}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <line x1="16.65" y1="16.65" x2="21" y2="21" />
+                  </svg>
+                </button>
+              )}
+            </>
           )}
 
+          {ehComum && (
           <button
-            className="botao-registrar"
-            onClick={onRegistrar}
-            aria-label={t('nav.register')}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <line x1="12" y1="5" x2="12" y2="19" />
-              <line x1="5" y1="12" x2="19" y2="12" />
-            </svg>
-            <span className="texto-registrar">{t('nav.register')}</span>
-          </button>
+              className="botao-registrar"
+              onClick={onRegistrar}
+              aria-label={t('nav.register')}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              <span className="texto-registrar">{t('nav.register')}</span>
+            </button>
+          )}
 
           <button
             className="botao-perfil"
@@ -343,121 +393,133 @@ export default function NavBar({
             </>
           )}
 
+          {ehComum && (
+            <>
           {/* OCORRÊNCIAS */}
-          <section className="menu-secao">
-            <h3>{t('nav.occurrences')}</h3>
+              <section className="menu-secao">
+                <h3>{t('nav.occurrences')}</h3>
+    
+                <button
+                  className={`menu-link ${
+                    filtros.minhas ? 'selecionado' : ''
+                  }`}
+                  onClick={() => alternarFlag('minhas')}
+                >
+                  <span>{t('nav.mine')}</span>
+                  <span>
+                    {filtros.minhas ? '✓' : '○'}
+                  </span>
+                </button>
+    
+                <button
+                  className={`menu-link ${
+                    filtros.salvas ? 'selecionado' : ''
+                  }`}
+                  onClick={() => alternarFlag('salvas')}
+                >
+                  <span>{t('nav.saved')}</span>
+                  <span>
+                    {filtros.salvas ? '✓' : '○'}
+                  </span>
+                </button>
+              </section>
+    
+              <div className="menu-divisor" />
+            </>
+          )}
 
-            <button
-              className={`menu-link ${
-                filtros.minhas ? 'selecionado' : ''
-              }`}
-              onClick={() => alternarFlag('minhas')}
-            >
-              <span>{t('nav.mine')}</span>
-              <span>
-                {filtros.minhas ? '✓' : '○'}
-              </span>
-            </button>
-
-            <button
-              className={`menu-link ${
-                filtros.salvas ? 'selecionado' : ''
-              }`}
-              onClick={() => alternarFlag('salvas')}
-            >
-              <span>{t('nav.saved')}</span>
-              <span>
-                {filtros.salvas ? '✓' : '○'}
-              </span>
-            </button>
-          </section>
-
-          <div className="menu-divisor" />
-
+          {!ehMod && (
+            <>
           {/* CATEGORIAS */}
-          <section className="menu-secao">
-            <h3>{t('nav.categories')}</h3>
+              <section className="menu-secao">
+                <h3>{t('nav.categories')}</h3>
+    
+                <div className="menu-opcoes">
+                  {CATEGORIAS.map(([id, nome, cor]) => (
+                    <button
+                      key={id}
+                      className={`menu-chip ${
+                        filtros.tipo === id ? 'selecionado' : ''
+                      }`}
+                      style={{ '--chip-cor': cor }}
+                      onClick={() =>
+                        alterarFiltro(
+                          'tipo',
+                          filtros.tipo === id ? '' : id
+                        )
+                      }
+                    >
+                      <span className="menu-chip-ponto" />
+                      {t('cat.' + id)}
+                    </button>
+                  ))}
+                </div>
+              </section>
+    
+              <div className="menu-divisor" />
+            </>
+          )}
 
-            <div className="menu-opcoes">
-              {CATEGORIAS.map(([id, nome, cor]) => (
-                <button
-                  key={id}
-                  className={`menu-chip ${
-                    filtros.tipo === id ? 'selecionado' : ''
-                  }`}
-                  style={{ '--chip-cor': cor }}
-                  onClick={() =>
-                    alterarFiltro(
-                      'tipo',
-                      filtros.tipo === id ? '' : id
-                    )
-                  }
-                >
-                  <span className="menu-chip-ponto" />
-                  {t('cat.' + id)}
-                </button>
-              ))}
-            </div>
-          </section>
-
-          <div className="menu-divisor" />
-
+          {ehComum && (
+            <>
           {/* CIDADES */}
-          <section className="menu-secao">
-            <h3>{t('nav.cities')}</h3>
-
-            <div className="menu-opcoes">
-              {Object.keys(BAIRROS).map((cidade) => (
-                <button
-                  key={cidade}
-                  className={`menu-chip ${
-                    filtros.cidade === cidade
-                      ? 'selecionado'
-                      : ''
-                  }`}
-                  onClick={() => selecionarCidade(cidade)}
-                >
-                  {cidade}
-                </button>
-              ))}
-            </div>
-          </section>
-
-          <div className="menu-divisor" />
-
-          {/* BAIRROS */}
-          <section className="menu-secao">
-            <h3>{t('nav.neighborhoods')}</h3>
-
-            <div className="menu-opcoes">
-              {bairrosDisponiveis.map((bairro) => (
-                <button
-                  key={bairro}
-                  className={`menu-chip ${
-                    filtros.bairro === bairro
-                      ? 'selecionado'
-                      : ''
-                  }`}
-                  onClick={() => selecionarBairro(bairro)}
-                >
-                  {bairro}
-                </button>
-              ))}
-            </div>
-          </section>
-
-          {/* LIMPAR FILTROS */}
-          <button
-            className="menu-limpar"
-            onClick={limparFiltros}
-          >
-            {t('nav.clearFilters')}
-            {quantidadeFiltros > 0 && (
-              <span>{quantidadeFiltros}</span>
-            )}
-          </button>
-
-          <div className="menu-divisor" />
+              <section className="menu-secao">
+                <h3>{t('nav.cities')}</h3>
+    
+                <div className="menu-opcoes">
+                  {Object.keys(BAIRROS).map((cidade) => (
+                    <button
+                      key={cidade}
+                      className={`menu-chip ${
+                        filtros.cidade === cidade
+                          ? 'selecionado'
+                          : ''
+                      }`}
+                      onClick={() => selecionarCidade(cidade)}
+                    >
+                      {cidade}
+                    </button>
+                  ))}
+                </div>
+              </section>
+    
+              <div className="menu-divisor" />
+    
+              {/* BAIRROS */}
+              <section className="menu-secao">
+                <h3>{t('nav.neighborhoods')}</h3>
+    
+                <div className="menu-opcoes">
+                  {bairrosDisponiveis.map((bairro) => (
+                    <button
+                      key={bairro}
+                      className={`menu-chip ${
+                        filtros.bairro === bairro
+                          ? 'selecionado'
+                          : ''
+                      }`}
+                      onClick={() => selecionarBairro(bairro)}
+                    >
+                      {bairro}
+                    </button>
+                  ))}
+                </div>
+              </section>
+    
+              {/* LIMPAR FILTROS */}
+              <button
+                className="menu-limpar"
+                onClick={limparFiltros}
+              >
+                {t('nav.clearFilters')}
+                {quantidadeFiltros > 0 && (
+                  <span>{quantidadeFiltros}</span>
+                )}
+              </button>
+    
+              <div className="menu-divisor" />
+            </>
+          )}
 
           {/* IDIOMA */}
           <section className="menu-secao">

@@ -2,7 +2,8 @@
 import './Moderacao.css';
 import { useIdioma } from './i18n.js';
 
-const ADMIN_EMAIL = 'admin@gmail.com';
+// Só contas de usuário e moderador podem ser promovidas/removidas (admin e prefeitura não).
+const PAPEIS_GERENCIAVEIS = ['user', 'moderator'];
 
 export default function Moderacao({
   usuario,
@@ -13,9 +14,8 @@ export default function Moderacao({
 }) {
   const { t } = useIdioma();
 
-  const ehAdmin =
-    usuario?.role === 'admin' ||
-    usuario?.email?.toLowerCase() === ADMIN_EMAIL;
+  // O perfil vem do banco de dados; nunca é deduzido do email.
+  const ehAdmin = usuario?.role === 'admin';
 
   const pendentes = ocorrencias.filter(
     (item) =>
@@ -59,7 +59,7 @@ export default function Moderacao({
           {usuarios.filter(
             (u) =>
               u.email &&
-              u.email.toLowerCase() !== ADMIN_EMAIL
+              PAPEIS_GERENCIAVEIS.includes(u.role)
           ).length === 0 ? (
 
             <p className="moderacao-vazio">
@@ -74,7 +74,7 @@ export default function Moderacao({
                 .filter(
                   (u) =>
                     u.email &&
-                    u.email.toLowerCase() !== ADMIN_EMAIL
+              PAPEIS_GERENCIAVEIS.includes(u.role)
                 )
                 .map((u) => (
 
