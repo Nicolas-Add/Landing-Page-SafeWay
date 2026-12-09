@@ -7,6 +7,7 @@ import Mapa from './Mapa.jsx';
 import Mural from './Mural.jsx';
 import Perfil from './Perfil.jsx';
 import Moderacao from './Moderacao.jsx';
+import MapaCalorPage from '../../MapaCalorPage.jsx';
 import { IdiomaContext, criarT } from './i18n.js';
 import './tema.css';
 
@@ -70,7 +71,7 @@ function App() {
 
   const [filtrosMapa, setFiltrosMapa] = useState({ tipo: '', bairro: '', cidade: '', minhas: false, salvas: false });
   const [idsSalvos, setIdsSalvos] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('sw-salvos') || '[]'); }
+    try { const ids = JSON.parse(localStorage.getItem('sw-salvos') || '[]'); return Array.isArray(ids) ? ids : []; }
     catch { return []; }
   });
   const [temaEscuro, setTemaEscuro] = useState(() => {
@@ -129,24 +130,12 @@ function App() {
   function validarResolucao(id, resposta) {
     if (!usuario?.email) return;
     const agora = Date.now();
-    const voto = {
-      ...resposta,
-      cidadaoEmail: String(usuario.email).trim().toLowerCase(),
-      cidadao: usuario.nome || resposta.cidadao || 'Cidadão',
-      em: agora,
-    };
+    const voto = { ...resposta, cidadaoEmail: String(usuario.email).trim().toLowerCase(), cidadao: usuario.nome || resposta.cidadao || 'Cidadão', em: agora };
     setOcorrenciasSalvas((anteriores) => anteriores.map((item) => {
       if (item.id !== id || item.situacao !== 'resolvida') return item;
       const votos = item.validacoesCidadao || [];
       const semVotoAnterior = votos.filter((v) => v.cidadaoEmail !== voto.cidadaoEmail);
-      return {
-        ...item,
-        validacoesCidadao: [...semVotoAnterior, voto],
-        validacaoStatus: voto.decisao === 'contestar' ? 'contestada' : 'confirmada',
-        contestacaoMotivo: voto.decisao === 'contestar' ? voto.motivo : '',
-        contestacaoAutor: voto.decisao === 'contestar' ? voto.cidadao : '',
-        atualizadaEm: agora,
-      };
+      return { ...item, validacoesCidadao: [...semVotoAnterior, voto], validacaoStatus: voto.decisao === 'contestar' ? 'contestada' : 'confirmada', contestacaoMotivo: voto.decisao === 'contestar' ? voto.motivo : '', contestacaoAutor: voto.decisao === 'contestar' ? voto.cidadao : '', atualizadaEm: agora };
     }));
   }
 
@@ -214,17 +203,7 @@ function App() {
   function salvarNovaOcorrencia(novaOcorrencia) {
     const lat = marcadorTemporario?.lat ?? novaOcorrencia.lat;
     const lng = marcadorTemporario?.lng ?? novaOcorrencia.lng;
-    const ocorrenciaComCoordenadas = {
-      ...novaOcorrencia,
-      id: novaOcorrencia.id || Date.now(),
-      lat: Number(lat),
-      lng: Number(lng),
-      usuarioEmail: usuario?.email || null,
-      usuarioNome: usuario?.nome || 'Visitante',
-      statusModeracao: novaOcorrencia.statusModeracao || 'Em análise',
-      situacao: novaOcorrencia.situacao || 'aberta',
-      validacoesCidadao: [],
-    };
+    const ocorrenciaComCoordenadas = { ...novaOcorrencia, id: novaOcorrencia.id || Date.now(), lat: Number(lat), lng: Number(lng), usuarioEmail: usuario?.email || null, usuarioNome: usuario?.nome || 'Visitante', statusModeracao: novaOcorrencia.statusModeracao || 'Em análise', situacao: novaOcorrencia.situacao || 'aberta', validacoesCidadao: [] };
     setOcorrenciasSalvas((prev) => [...prev, ocorrenciaComCoordenadas]);
     setMarcadorTemporario(null);
     setMostrarFormulario(false);
@@ -244,9 +223,7 @@ function App() {
   function comentarOcorrencia(id, texto) {
     if (usuario?.guest) { alert(t('a.guestComment')); return; }
     const comentario = { nome: usuario?.nome || 'Usuário', texto, ts: Date.now() };
-    setOcorrenciasSalvas((anteriores) => anteriores.map((item) => item.id === id
-      ? { ...item, comments: [...(item.comments || []), comentario] }
-      : item));
+    setOcorrenciasSalvas((anteriores) => anteriores.map((item) => item.id === id ? { ...item, comments: [...(item.comments || []), comentario] } : item));
   }
 
   function alternarSalvo(id) {
@@ -290,56 +267,22 @@ function App() {
         />
         <main className="conteudo-principal">
           <section className={`pagina-mapa ${abaAtiva !== 'mapa' ? 'pagina-oculta' : ''}`}>
-            <Mapa
-              marcadorTemporario={marcadorTemporario}
-              ocorrenciasSalvas={ocorrenciasSalvas}
-              visivel={abaAtiva === 'mapa'}
-              onMoverMarcador={setMarcadorTemporario}
-              filtros={filtrosMapa}
-              usuarioEmail={usuario?.email}
-              idsSalvos={idsSalvos}
-              onAlternarSalvo={alternarSalvo}
-              bairroAlvo={usuario?.bairro}
-              cidadeAlvo={usuario?.cidade}
-              buscaEndereco={buscaEndereco}
-              irParaBairro={irParaBairro}
-            />
+            <Mapa marcadorTemporario={marcadorTemporario} ocorrenciasSalvas={ocorrenciasSalvas} visivel={abaAtiva === 'mapa'} onMoverMarcador={setMarcadorTemporario} filtros={filtrosMapa} usuarioEmail={usuario?.email} idsSalvos={idsSalvos} onAlternarSalvo={alternarSalvo} bairroAlvo={usuario?.bairro} cidadeAlvo={usuario?.cidade} buscaEndereco={buscaEndereco} irParaBairro={irParaBairro} />
+          </section>
+          <section className={`pagina-mapa-calor ${abaAtiva !== 'mapa-calor' ? 'pagina-oculta' : ''}`}>
+            <MapaCalorPage ocorrencias={ocorrenciasSalvas} onVerTodas={() => setAbaAtiva('mural')} />
           </section>
           <section className={`pagina-mural ${abaAtiva !== 'mural' ? 'pagina-oculta' : ''}`}>
-            <Mural
-              ocorrenciasSalvas={ocorrenciasSalvas}
-              usuarioEmail={usuario?.email}
-              usuarioNome={usuario?.nome}
-              onApagarOcorrencia={apagarOcorrencia}
-              onComentar={comentarOcorrencia}
-              onMarcarResolvida={marcarResolvida}
-              onValidarResolucao={validarResolucao}
-            />
+            <Mural ocorrenciasSalvas={ocorrenciasSalvas} usuarioEmail={usuario?.email} usuarioNome={usuario?.nome} onApagarOcorrencia={apagarOcorrencia} onComentar={comentarOcorrencia} onMarcarResolvida={marcarResolvida} onValidarResolucao={validarResolucao} />
           </section>
           <section className={`pagina-perfil-area ${abaAtiva !== 'perfil' ? 'pagina-oculta' : ''}`}>
-            <Perfil
-              usuario={usuario}
-              ocorrencias={ocorrenciasSalvas}
-              onSair={sairDaConta}
-              onApagarOcorrencia={apagarOcorrencia}
-              onAtualizarUsuario={atualizarUsuario}
-              onComentar={comentarOcorrencia}
-            />
+            <Perfil usuario={usuario} ocorrencias={ocorrenciasSalvas} onSair={sairDaConta} onApagarOcorrencia={apagarOcorrencia} onAtualizarUsuario={atualizarUsuario} onComentar={comentarOcorrencia} />
           </section>
           <section className={`pagina-moderacao ${abaAtiva !== 'moderacao' ? 'pagina-oculta' : ''}`}>
-            {(usuario?.role === 'admin' || usuario?.role === 'moderator') && (
-              <Moderacao usuario={usuario} usuarios={usuariosCadastrados} ocorrencias={ocorrenciasSalvas}
-                onAlterarPapel={alterarPapelUsuario} onModerarOcorrencia={moderarOcorrencia} />
-            )}
+            {(usuario?.role === 'admin' || usuario?.role === 'moderator') && <Moderacao usuario={usuario} usuarios={usuariosCadastrados} ocorrencias={ocorrenciasSalvas} onAlterarPapel={alterarPapelUsuario} onModerarOcorrencia={moderarOcorrencia} />}
           </section>
         </main>
-        <Formulario
-          isOpen={mostrarFormulario}
-          onClose={() => { setMostrarFormulario(false); setMarcadorTemporario(null); }}
-          setMarcadorTemporario={setMarcadorTemporario}
-          marcadorTemporario={marcadorTemporario}
-          onSalvarOcorrencia={salvarNovaOcorrencia}
-        />
+        <Formulario isOpen={mostrarFormulario} onClose={() => { setMostrarFormulario(false); setMarcadorTemporario(null); }} setMarcadorTemporario={setMarcadorTemporario} marcadorTemporario={marcadorTemporario} onSalvarOcorrencia={salvarNovaOcorrencia} />
       </div>
     </IdiomaContext.Provider>
   );
