@@ -100,7 +100,9 @@ function App() {
 
   function realizarLogin(usuarioLogado) {
     const email = String(usuarioLogado?.email || '').trim().toLowerCase();
-    const papel = email === 'admin@gmail.com' ? 'admin' : email === 'prefeitura@safeway.com' ? 'prefeitura' : (usuariosCadastrados.find((u) => String(u.email).toLowerCase() === email)?.role || 'user');
+    const papel = email === 'admin@gmail.com'
+      ? 'admin'
+      : (usuarioLogado?.role || usuariosCadastrados.find((u) => String(u.email).toLowerCase() === email)?.role || 'user');
     const usuarioComPapel = { ...usuarioLogado, role: papel };
     if (email) {
       setUsuariosCadastrados((anteriores) => {

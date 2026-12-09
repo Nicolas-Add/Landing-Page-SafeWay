@@ -2,6 +2,7 @@ import { useState } from "react";
 import { MapContainer, TileLayer } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import "./Login.css";
+import HomeInicialPrefeitura from "./Home_Inicial_Prefeitura.jsx";
 import logo from "../assets/Logo SafeWay.png";
 
 /**
@@ -81,7 +82,8 @@ function Mapa() {
 }
 
 export default function SafeWayLogin({ onLogin }) {
-  const [modo, setModo] = useState("login"); // "login" | "cadastro"
+  const [modo, setModo] = useState("login"); // "login" | "cadastro" | "prefeitura"
+  const [erroPrefeitura, setErroPrefeitura] = useState("");
   const [enviando, setEnviando] = useState(false);
 
   // Login
@@ -142,6 +144,8 @@ export default function SafeWayLogin({ onLogin }) {
       nasc: conta.nasc,
       receberEmail: conta.receberEmail,
       provider: "email",
+      role: conta.role || "user",
+      prefeitura: conta.prefeitura || null,
     });
   };
 
@@ -192,6 +196,59 @@ export default function SafeWayLogin({ onLogin }) {
     });
   };
 
+  /* ---------- Cadastro de prefeitura ---------- */
+  const cadastrarPrefeitura = async (dados) => {
+    const contas = lerContas();
+    const email = dados.email.trim().toLowerCase();
+
+    if (!dados.nome.trim() || !dados.cidade.trim() || !dados.cnpj.trim() || !dados.telefone.trim()) {
+      setErroPrefeitura("Preencha todos os dados da prefeitura.");
+      return;
+    }
+    if (!EMAIL_RE.test(email)) {
+      setErroPrefeitura("Informe um e-mail válido.");
+      return;
+    }
+    if (dados.senha.length < 6) {
+      setErroPrefeitura("A senha deve ter pelo menos 6 caracteres.");
+      return;
+    }
+    if (dados.senha !== dados.confirmarSenha) {
+      setErroPrefeitura("As senhas não coincidem.");
+      return;
+    }
+    if (contas.some((c) => String(c.email).toLowerCase() === email)) {
+      setErroPrefeitura("Este e-mail já possui cadastro.");
+      return;
+    }
+
+    setEnviando(true);
+    const conta = {
+      nome: dados.nome.trim(),
+      email,
+      nasc: "",
+      receberEmail: false,
+      senhaHash: await hashSenha(email, dados.senha),
+      role: "prefeitura",
+      prefeitura: {
+        nome: dados.nome.trim(),
+        cidade: dados.cidade.trim(),
+        cnpj: dados.cnpj.trim(),
+        telefone: dados.telefone.trim(),
+      },
+    };
+    salvarContas([...contas, conta]);
+    setEnviando(false);
+    setErroPrefeitura("");
+    concluir({
+      nome: conta.nome,
+      email: conta.email,
+      provider: "email",
+      role: "prefeitura",
+      prefeitura: conta.prefeitura,
+    });
+  };
+
   /* ---------- Extras ---------- */
   const visitante = () => onLogin?.({ guest: true, nome: "Visitante", provider: "guest" });
   // O acesso com Google exige a integração real de OAuth; até lá, não libera ninguém.
@@ -214,13 +271,22 @@ export default function SafeWayLogin({ onLogin }) {
     <div className="swl">
       <Mapa />
 
-      <main className="swl-painel">
+      <main className={`swl-painel ${modo === "prefeitura" ? "swl-painel-prefeitura" : ""}`}>
         <div className="swl-marca">
           <img src={logo} alt="" className="swl-logo" />
           <b>Safe<span>Way</span></b>
         </div>
 
-        {modo === "login" ? (
+        {modo === "prefeitura" ? (
+          <div className="swl-prefeitura-fluxo">
+            <HomeInicialPrefeitura
+              onVoltar={() => { setErroPrefeitura(""); trocarModo("login"); }}
+              onCadastrar={cadastrarPrefeitura}
+              erro={erroPrefeitura}
+              enviando={enviando}
+            />
+          </div>
+        ) : modo === "login" ? (
           <form className="swl-form swl-form-login" onSubmit={entrar} noValidate>
             <h1>Fazer Login</h1>
 
@@ -255,6 +321,9 @@ export default function SafeWayLogin({ onLogin }) {
               Ainda não tem conta?{" "}
               <button type="button" onClick={() => trocarModo("cadastro")}>Cadastre-se</button>
             </p>
+            <button type="button" className="swl-prefeitura-link" onClick={() => trocarModo("prefeitura")}>
+              Cadastrar uma prefeitura
+            </button>
           </form>
         ) : (
           <form className="swl-form swl-form-cadastro" onSubmit={cadastrar} noValidate>

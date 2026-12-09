@@ -348,3 +348,42 @@
     transition: none;
   }
 }
+
+
+/* A landing institucional ocupa uma área maior que o cartão de login */
+.swl-painel-prefeitura {
+  width: min(960px, calc(100vw - 32px));
+  min-height: 0;
+  max-height: 94dvh;
+  padding: 16px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.swl-painel-prefeitura > .swl-marca {
+  display: none;
+}
+
+.swl-prefeitura-link {
+  margin-top: 2px;
+  padding: 7px 12px;
+  border: 1px solid rgba(255, 255, 255, .55);
+  border-radius: 20px;
+  background: rgba(10, 5, 20, .2);
+  color: #fff;
+  font-size: 11px;
+  transition: .2s;
+}
+
+.swl-prefeitura-link:hover {
+  background: rgba(255, 255, 255, .15);
+  border-color: #d6baff;
+}
+
+@media (max-width: 620px) {
+  .swl-painel-prefeitura {
+    width: calc(100vw - 12px);
+    padding: 4px;
+  }
+}

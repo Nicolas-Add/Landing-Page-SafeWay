@@ -1,0 +1,299 @@
+/* Landing institucional para cadastro de prefeituras — identidade SafeWay */
+.swl-prefeitura-fluxo {
+  width: 100%;
+  min-height: 0;
+}
+
+.hip-pref {
+  width: min(900px, calc(100vw - 36px));
+  max-height: min(88vh, 900px);
+  overflow-y: auto;
+  padding: 28px clamp(20px, 4vw, 42px);
+  border: 1px solid rgba(155, 110, 255, .55);
+  border-radius: 28px;
+  background: linear-gradient(155deg, #090711 0%, #17102b 55%, #241044 100%);
+  color: #f7f3ff;
+  box-shadow: 0 22px 65px rgba(0, 0, 0, .5);
+  scrollbar-width: thin;
+  scrollbar-color: #8539d9 #171020;
+}
+
+.hip-pref * {
+  box-sizing: border-box;
+}
+
+.hip-voltar {
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  padding: 7px 0;
+  margin-bottom: 18px;
+  background: transparent;
+  color: #d9c3ff;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.hip-voltar:hover {
+  color: #fff;
+}
+
+.hip-selo {
+  display: inline-block;
+  color: #c69bff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.7px;
+}
+
+.hip-hero {
+  padding: 20px 0 34px;
+  border-bottom: 1px solid rgba(197, 157, 255, .2);
+}
+
+.hip-hero h1 {
+  max-width: 690px;
+  margin: 13px 0;
+  color: #fff;
+  font-size: clamp(29px, 4vw, 44px);
+  line-height: 1.12;
+  font-weight: 750;
+  letter-spacing: -.8px;
+}
+
+.hip-hero p,
+.hip-quem p,
+.hip-secao-titulo p,
+.hip-cta p {
+  color: #c9c1d7;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.hip-hero p {
+  max-width: 620px;
+  margin-bottom: 22px;
+}
+
+.hip-botao-principal {
+  min-height: 43px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  padding: 0 22px;
+  border: 1px solid #a45be9;
+  border-radius: 30px;
+  background: linear-gradient(110deg, #08060c 10%, #7025bd 100%);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.hip-botao-principal:hover {
+  background: linear-gradient(110deg, #25103d, #8735df);
+  transform: translateY(-1px);
+}
+
+.hip-botao-principal:disabled {
+  opacity: .65;
+  cursor: wait;
+  transform: none;
+}
+
+.hip-quem {
+  display: grid;
+  grid-template-columns: minmax(150px, .7fr) 1.3fr;
+  gap: 25px;
+  align-items: start;
+  padding: 30px 0;
+  border-bottom: 1px solid rgba(197, 157, 255, .2);
+}
+
+.hip-quem h2,
+.hip-secao-titulo h2,
+.hip-cta h2,
+.hip-pref-cadastro h1 {
+  margin: 8px 0 0;
+  color: #fff;
+  font-size: clamp(22px, 3vw, 29px);
+  line-height: 1.2;
+}
+
+.hip-quem p {
+  margin: 0;
+}
+
+.hip-funcionalidades {
+  padding: 30px 0;
+}
+
+.hip-secao-titulo {
+  margin-bottom: 18px;
+}
+
+.hip-secao-titulo p {
+  margin: 8px 0 0;
+}
+
+.hip-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.hip-card {
+  min-height: 150px;
+  padding: 18px;
+  border: 1px solid rgba(151, 104, 220, .27);
+  border-radius: 18px;
+  background: linear-gradient(145deg, #11101e, #171126);
+}
+
+.hip-icone {
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 12px;
+  border: 1px solid rgba(164, 91, 233, .5);
+  border-radius: 11px;
+  background: rgba(112, 37, 189, .2);
+  color: #c69bff;
+  font-size: 21px;
+}
+
+.hip-card h3 {
+  margin: 0 0 7px;
+  color: #fff;
+  font-size: 15px;
+}
+
+.hip-card p {
+  margin: 0;
+  color: #bbb3ca;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.hip-cta {
+  padding: 25px;
+  border: 1px solid rgba(164, 91, 233, .4);
+  border-radius: 20px;
+  background: linear-gradient(115deg, rgba(45, 19, 76, .9), rgba(24, 15, 42, .95));
+  text-align: center;
+}
+
+.hip-cta h2 {
+  font-size: 22px;
+}
+
+.hip-cta p {
+  margin: 8px 0 18px;
+}
+
+.hip-rodape {
+  margin: 18px 0 0;
+  color: #827991;
+  font-size: 10px;
+  text-align: center;
+}
+
+.hip-pref-cadastro {
+  width: min(600px, calc(100vw - 36px));
+  margin: 0 auto;
+}
+
+.hip-pref-cadastro h1 {
+  margin-top: 8px;
+}
+
+.hip-intro {
+  margin: 8px 0 20px;
+  color: #c9c1d7;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.hip-form {
+  display: grid;
+  gap: 13px;
+}
+
+.hip-form label {
+  display: grid;
+  gap: 6px;
+  color: #e7ddf5;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.hip-form input {
+  width: 100%;
+  height: 40px;
+  padding: 0 13px;
+  border: 1px solid rgba(255, 255, 255, .5);
+  border-radius: 22px;
+  outline: none;
+  background: rgba(255, 255, 255, .06);
+  color: #fff;
+  font-size: 12px;
+}
+
+.hip-form input::placeholder {
+  color: #a69bb8;
+}
+
+.hip-form input:focus {
+  border-color: #c69bff;
+  box-shadow: 0 0 0 3px rgba(133, 57, 217, .18);
+}
+
+.hip-form-linha {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.hip-form .hip-botao-principal {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.hip-erro {
+  margin: 0;
+  color: #ffb4b4;
+  font-size: 12px;
+}
+
+.hip-nota {
+  margin: 0;
+  color: #a99fb8;
+  font-size: 10px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+@media (max-width: 620px) {
+  .hip-pref {
+    width: calc(100vw - 20px);
+    max-height: 92vh;
+    padding: 20px 17px;
+    border-radius: 22px;
+  }
+
+  .hip-quem {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .hip-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .hip-form-linha {
+    grid-template-columns: 1fr;
+  }
+}
