@@ -1,62 +1,34 @@
-import { useCallback, useState } from "react";
-import MapaCalor from "../components/mapa-calor/MapaCalor";
-import { consultarMapaCalorSemDadosFicticios } from "../data/mapaCalorData";
-import "../styles/mapaCalor.css";
+import { useCallback, useMemo, useState } from "react";
+import MapaCalor from "./MapaCalor.jsx";
+import { consultarMapaCalorSemDadosFicticios } from "./mapaCalorData.js";
+import "./mapaCalor.css";
 
-export default function MapaCalorPage() {
+export default function MapaCalorPage({ ocorrencias = [], onVerTodas }) {
   const [exibirBairros, setExibirBairros] = useState(true);
-  const [avisoVerTodas, setAvisoVerTodas] = useState("");
 
-  const chamarSemDadosFicticios = useCallback(
-    (rota) => consultarMapaCalorSemDadosFicticios(rota, []),
-    []
+  const registros = useMemo(() => ocorrencias.map((item) => ({
+    ...item,
+    criada_em: item.criada_em ?? item.ts ?? item.criadaEm,
+    descricao: item.descricao ?? item.desc ?? "",
+    situacao: item.situacao ?? (item.statusModeracao === "Verificada" ? "em_andamento" : "aberta"),
+  })), [ocorrencias]);
+
+  const chamar = useCallback(
+    (rota) => consultarMapaCalorSemDadosFicticios(rota, registros),
+    [registros],
   );
-
-  const handleVerTodas = useCallback(() => {
-    setAvisoVerTodas("Navegação solicitada para a listagem completa de ocorrências.");
-  }, []);
 
   return (
     <div className="swp" data-theme="dark">
       <header className="topbar">
-        <div className="brand">
-          <span className="dot" />
-          <span>SafeWay · Página 9 - Mapa de Calor (18 bairros de Canoas + 4 de Porto Alegre)</span>
-        </div>
-
-        <div className="mode-switch" role="group" aria-label="Exibição do mapa">
-          <button
-            type="button"
-            className={exibirBairros ? "active" : ""}
-            onClick={() => setExibirBairros(true)}
-          >
-            Bairros (0 ocorrências)
-          </button>
-          <button
-            type="button"
-            className={!exibirBairros ? "active" : ""}
-            onClick={() => setExibirBairros(false)}
-          >
-            Mapa liso
-          </button>
+        <div className="brand"><span className="dot" /><span>SafeWay · Mapa de calor comunitário</span></div>
+        <div className="mode-switch" role="group" aria-label="Visualização das ocorrências">
+          <button type="button" className={exibirBairros ? "active" : ""} aria-pressed={exibirBairros} onClick={() => setExibirBairros(true)}>Bairros</button>
+          <button type="button" className={!exibirBairros ? "active" : ""} aria-pressed={!exibirBairros} onClick={() => setExibirBairros(false)}>Resumo</button>
         </div>
       </header>
-
-      {avisoVerTodas && (
-        <div className="toast" role="status">
-          <span>{avisoVerTodas}</span>
-          <button type="button" onClick={() => setAvisoVerTodas("")} aria-label="Fechar aviso">
-            ✕
-          </button>
-        </div>
-      )}
-
       <main className="page-wrap">
-        <MapaCalor
-          chamar={chamarSemDadosFicticios}
-          onVerTodas={handleVerTodas}
-          exibirBairros={exibirBairros}
-        />
+        <MapaCalor chamar={chamar} onVerTodas={onVerTodas} exibirBairros={exibirBairros} />
       </main>
     </div>
   );

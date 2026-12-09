@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
-import BarrasMensais from "./BarrasMensais";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import BarrasMensais from "./BarrasMensais.jsx";
 import {
   CATS,
   STATUS,
@@ -12,7 +12,14 @@ import {
   nivel,
   faixa,
   fmtDt,
-} from "../../data/mapaCalorData";
+} from "./mapaCalorData.js";
+
+const iso = (date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
 
 export default function MapaCalor({ chamar, onVerTodas, exibirBairros }) {
   const [periodo, setPeriodo] = useState("180");
@@ -23,33 +30,40 @@ export default function MapaCalor({ chamar, onVerTodas, exibirBairros }) {
   const [erro, setErro] = useState("");
   const [loading, setLoading] = useState(false);
   const [filtrosAbertos, setFiltrosAbertos] = useState(false);
+  const requestId = useRef(0);
 
   const carregar = useCallback(async () => {
+    const id = ++requestId.current;
     setLoading(true);
     setErro("");
     try {
       const qs = new URLSearchParams();
       if (periodo !== "tudo") {
         const hoje = new Date();
-        const ini = new Date();
-        ini.setDate(hoje.getDate() - (Number(periodo) - 1));
-        qs.set("de", iso(ini));
+        const inicio = new Date(hoje);
+        inicio.setDate(hoje.getDate() - (Number(periodo) - 1));
+        qs.set("de", iso(inicio));
         qs.set("ate", iso(hoje));
       }
       if (tipo) qs.set("tipo", tipo);
       if (cidade) qs.set("cidade", cidade);
       if (foco) qs.set("foco", `${foco.cidade}|${foco.bairro}`);
       const resposta = await chamar(`/mapa-calor?${qs.toString()}`);
-      setD(resposta);
+      if (id === requestId.current) setD(resposta);
     } catch (e) {
-      setErro(e?.message || "Não foi possível carregar os dados do mapa de calor.");
+      if (id === requestId.current) {
+        setErro(e?.message || "Não foi possível carregar os dados do mapa de calor.");
+      }
     } finally {
-      setLoading(false);
+      if (id === requestId.current) setLoading(false);
     }
   }, [chamar, periodo, tipo, cidade, foco]);
 
   useEffect(() => {
     carregar();
+    return () => {
+      requestId.current += 1;
+    };
   }, [carregar]);
 
   const limparFiltros = () => {
@@ -61,24 +75,24 @@ export default function MapaCalor({ chamar, onVerTodas, exibirBairros }) {
   };
 
   const temFiltroAtivo = periodo !== "180" || Boolean(tipo) || Boolean(cidade) || Boolean(foco);
-  const { passo, niveis } = escala(d ? d.max : 0);
+  const { passo, niveis } = escala(d?.max ?? 0);
 
   const grupos = useMemo(() => {
     if (!d) return [];
     const mapa = new Map();
-    d.celulas.forEach((c) => {
-      if (!mapa.has(c.cidade)) mapa.set(c.cidade, []);
-      mapa.get(c.cidade).push(c);
+    d.celulas.forEach((celula) => {
+      if (!mapa.has(celula.cidade)) mapa.set(celula.cidade, []);
+      mapa.get(celula.cidade).push(celula);
     });
-    return [...mapa.entries()].map(([nome, cs]) => ({
+    return [...mapa.entries()].map(([nome, celulas]) => ({
       cidade: nome,
-      soma: cs.reduce((a, c) => a + c.total, 0),
-      cs: [...cs].sort((a, b) => b.total - a.total || a.bairro.localeCompare(b.bairro, "pt-BR")),
+      soma: celulas.reduce((total, celula) => total + celula.total, 0),
+      cs: [...celulas].sort((a, b) => b.total - a.total || a.bairro.localeCompare(b.bairro, "pt-BR")),
     }));
   }, [d]);
 
-  const mesesExibidos = d ? d.meses : [];
-  const ultimasExibidas = d ? d.ultimas : [];
+  const mesesExibidos = d?.meses ?? [];
+  const ultimasExibidas = d?.ultimas ?? [];
 
   return (
     <div className="swm">
@@ -87,11 +101,11 @@ export default function MapaCalor({ chamar, onVerTodas, exibirBairros }) {
           <button
             type="button"
             className={`filter-toggle${filtrosAbertos || temFiltroAtivo ? " active" : ""}`}
-            onClick={() => setFiltrosAbertos((v) => !v)}
+            onClick={() => setFiltrosAbertos((abertos) => !abertos)}
             aria-expanded={filtrosAbertos}
+            aria-controls="heatmap-filters"
           >
-            {filtrosAbertos ? "Ocultar filtros" : "Filtros"}
-            {temFiltroAtivo ? " •" : ""}
+            {filtrosAbertos ? "Ocultar filtros" : "Filtros"}{temFiltroAtivo ? " •" : ""}
           </button>
         </div>
 
@@ -105,200 +119,127 @@ export default function MapaCalor({ chamar, onVerTodas, exibirBairros }) {
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         >
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-            <path
-              d="m5 15 7-7 7 7"
-              fill="none"
-              stroke="#fff"
-              strokeWidth="3.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
+            <path d="m5 15 7-7 7 7" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
       </div>
 
       {filtrosAbertos && (
-        <div className="mfilters">
-          <label>
-            Período
-            <select value={periodo} onChange={(e) => setPeriodo(e.target.value)}>
-              {PERIODOS.map(([v, t]) => (
-                <option key={v} value={v}>
-                  {t}
-                </option>
-              ))}
+        <div className="mfilters" id="heatmap-filters">
+          <label>Período
+            <select value={periodo} onChange={(event) => setPeriodo(event.target.value)}>
+              {PERIODOS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
           </label>
-
-          <label>
-            Categoria
-            <select value={tipo} onChange={(e) => setTipo(e.target.value)}>
+          <label>Categoria
+            <select value={tipo} onChange={(event) => setTipo(event.target.value)}>
               <option value="">Todas</option>
-              {Object.entries(CATS).map(([k, [n]]) => (
-                <option key={k} value={k}>
-                  {n}
-                </option>
-              ))}
+              {Object.entries(CATS).map(([key, [name]]) => <option key={key} value={key}>{name}</option>)}
             </select>
           </label>
-
-          <label>
-            Cidade
-            <select
-              value={cidade}
-              onChange={(e) => {
-                setCidade(e.target.value);
-                setFoco(null);
-              }}
-            >
+          <label>Cidade
+            <select value={cidade} onChange={(event) => { setCidade(event.target.value); setFoco(null); }}>
               <option value="">Todas</option>
-              {CIDADES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
+              {CIDADES.map((name) => <option key={name} value={name}>{name}</option>)}
             </select>
           </label>
-
-          <button type="button" className="pill" onClick={limparFiltros}>
-            Limpar
-          </button>
-
+          <button type="button" className="pill" onClick={limparFiltros}>Limpar</button>
           <button type="button" className="pill primary" onClick={carregar} disabled={loading}>
             {loading ? "Atualizando…" : "Atualizar ↻"}
           </button>
         </div>
       )}
 
-      {erro && (
-        <div className="merr" role="alert">
-          <strong>Erro:</strong> {erro}
-        </div>
-      )}
+      {erro && <div className="merr" role="alert"><strong>Erro:</strong> {erro}</div>}
+      {loading && !d && <div className="mempty" role="status">Carregando ocorrências…</div>}
 
-      <div className="mgrid">
-        <section className="mmap" aria-label="Mapa de calor por bairro">
+      <div className="mgrid" aria-busy={loading}>
+        <section className="mmap" aria-label="Resumo de ocorrências por bairro">
           <div className="mmapin">
-            {exibirBairros && d && (
+            {exibirBairros && d && grupos.length > 0 ? (
               <>
-                {grupos.map((g) => (
-                  <div key={g.cidade}>
+                {grupos.map((grupo) => (
+                  <div key={grupo.cidade}>
                     <div className="mcity">
-                      <span>
-                        {g.cidade} · {plural(g.cs.length, "bairro", "bairros")}
-                      </span>
-                      <span>{plural(g.soma, "ocorrência", "ocorrências")}</span>
+                      <span>{grupo.cidade} · {plural(grupo.cs.length, "bairro", "bairros")}</span>
+                      <span>{plural(grupo.soma, "ocorrência", "ocorrências")}</span>
                     </div>
                     <div className="tiles">
-                      {g.cs.map((c) => {
-                        const sel = !!foco && foco.cidade === c.cidade && foco.bairro === c.bairro;
-                        const rotulo = `${c.bairro}, ${c.cidade}: ${plural(c.total, "ocorrência", "ocorrências")}`;
+                      {grupo.cs.map((celula) => {
+                        const selecionada = foco?.cidade === celula.cidade && foco?.bairro === celula.bairro;
+                        const rotulo = `${celula.bairro}, ${celula.cidade}: ${plural(celula.total, "ocorrência", "ocorrências")}`;
                         return (
                           <button
                             type="button"
-                            key={`${c.cidade}-${c.bairro}`}
-                            className={`tile n${nivel(c.total, passo, niveis)}${sel ? " sel" : ""}`}
-                            aria-pressed={sel}
+                            key={`${celula.cidade}-${celula.bairro}`}
+                            className={`tile n${nivel(celula.total, passo, niveis)}${selecionada ? " sel" : ""}`}
+                            aria-pressed={selecionada}
                             aria-label={rotulo}
                             title={rotulo}
-                            onClick={() => setFoco(sel ? null : { cidade: c.cidade, bairro: c.bairro })}
+                            onClick={() => setFoco(selecionada ? null : { cidade: celula.cidade, bairro: celula.bairro })}
                           >
-                            <span className="tn">{c.bairro}</span>
-                            <b>{nf.format(c.total)}</b>
+                            <span className="tn">{celula.bairro}</span>
+                            <b>{nf.format(celula.total)}</b>
                           </button>
                         );
                       })}
                     </div>
                   </div>
                 ))}
-                <div className="mspace" />
               </>
-            )}
+            ) : d ? (
+              <div className="map-summary">
+                <span className="summary-label">Ocorrências no período</span>
+                <strong>{nf.format(d.total)}</strong>
+                <span>{exibirBairros ? "Não há bairros para exibir com esses filtros." : "Visualização resumida selecionada."}</span>
+              </div>
+            ) : null}
 
-            <div className="mleg" aria-label="Legenda do mapa">
+            <div className="mleg" aria-label="Legenda do mapa de calor">
               <b>Legenda:</b>
-              {d && (
-                <>
-                  <div className="lrow">
-                    <i className="n0" />
-                    Sem ocorrências
-                  </div>
-                  {Array.from({ length: niveis }, (_, i) => i + 1).map((k) => {
-                    const f = faixa(k, passo, d.max, niveis);
-                    const singular = f.de === 1 && f.ate === 1;
-                    return (
-                      <div className="lrow" key={k}>
-                        <i className={`n${cor(k, niveis)}`} />
-                        {f.rotulo} {singular ? "ocorrência" : "ocorrências"}
-                      </div>
-                    );
-                  })}
-                </>
-              )}
+              {d && <>
+                <div className="lrow"><i className="n0" />Sem ocorrências</div>
+                {Array.from({ length: niveis }, (_, index) => index + 1).map((nivelLegenda) => {
+                  const intervalo = faixa(nivelLegenda, passo, d.max, niveis);
+                  const singular = intervalo.de === 1 && intervalo.ate === 1;
+                  return <div className="lrow" key={nivelLegenda}>
+                    <i className={`n${cor(nivelLegenda, niveis)}`} />
+                    {intervalo.rotulo} {singular ? "ocorrência" : "ocorrências"}
+                  </div>;
+                })}
+              </>}
+              {d?.foraDaLista > 0 && <small>{plural(d.foraDaLista, "ocorrência fora da lista de bairros", "ocorrências fora da lista de bairros")}</small>}
             </div>
           </div>
         </section>
 
         <aside className="mside">
           <section className="mcard">
-            <h2>
-              PERCENTUAL DE
-              <br />
-              OCORRÊNCIAS
-            </h2>
-            <div className="mlegend">
-              <i style={{ background: "var(--mc-purple)" }} />
-              Ocorrências Registradas
-            </div>
+            <h2>OCORRÊNCIAS POR MÊS</h2>
+            <div className="mlegend"><i />Ocorrências registradas</div>
             {mesesExibidos.length > 0 && <BarrasMensais meses={mesesExibidos} />}
           </section>
 
           <section className="mcard">
             <div className="uhead">
-              <h2>
-                <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
-                  <path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="var(--mc-purple)" />
-                </svg>
-                Ultimas Ocorrências:
-              </h2>
-              <button type="button" className="mlink" onClick={onVerTodas}>
-                → Ver todas:
-              </button>
+              <h2><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="var(--mc-purple)" /></svg>Últimas ocorrências</h2>
+              <button type="button" className="mlink" onClick={onVerTodas}>Ver todas →</button>
             </div>
-
-            {foco && (
-              <div className="mchip">
-                {foco.bairro} ({foco.cidade})
-                <button
-                  type="button"
-                  aria-label="Tirar o filtro de bairro"
-                  onClick={() => setFoco(null)}
-                >
-                  ✕
-                </button>
-              </div>
-            )}
-
+            {foco && <div className="mchip">{foco.bairro} ({foco.cidade})<button type="button" aria-label="Tirar o filtro de bairro" onClick={() => setFoco(null)}>✕</button></div>}
             {ultimasExibidas.length ? (
               <ul className="ulist">
-                {ultimasExibidas.map((u) => (
-                  <li key={u.id}>
-                    <i style={{ background: CATS[u.tipo] ? CATS[u.tipo][1] : "#737373" }} />
+                {ultimasExibidas.map((item) => (
+                  <li key={item.id}>
+                    <i style={{ background: CATS[item.tipo]?.[1] ?? "#737373" }} />
                     <div className="ut">
-                      <span className="ud" title={u.descricao}>
-                        {u.descricao}
-                      </span>
-                      <small>
-                        {CATS[u.tipo] ? CATS[u.tipo][0] : u.tipo} · {u.bairro} · {fmtDt(u.criada_em)}
-                      </small>
+                      <span className="ud" title={item.descricao}>{item.descricao || "Sem descrição"}</span>
+                      <small>{CATS[item.tipo]?.[0] ?? item.tipo ?? "Outra"} · {item.bairro} · {fmtDt(item.criada_em)}</small>
                     </div>
-                    <b className="us">{STATUS[u.situacao] || u.situacao}</b>
+                    <b className="us">{STATUS[item.situacao] ?? item.situacao ?? "Em aberto"}</b>
                   </li>
                 ))}
               </ul>
-            ) : (
-              <div className="mempty small">Nenhuma ocorrência registrada até o momento.</div>
-            )}
+            ) : <div className="mempty small">Nenhuma ocorrência registrada no período selecionado.</div>}
           </section>
         </aside>
       </div>
