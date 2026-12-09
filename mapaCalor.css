@@ -1,0 +1,108 @@
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+  }
+
+  .swm .ulist li {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .swm .ulist i {
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    flex: none;
+  }
+
+  .swm .ut {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .swm .ud {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .swm .ut small {
+    color: var(--mc-mut);
+    font-size: 0.62rem;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .swm .us {
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: #ffffff;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .swm .mchip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.65rem;
+    padding: 0.24rem 0.65rem;
+    border: 1px solid var(--mc-purple);
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+
+  .swm .mchip button {
+    background: none;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .swm .mempty.small {
+    padding: 1rem 0 0.4rem;
+    font-size: 0.75rem;
+    text-align: center;
+    color: var(--mc-mut);
+  }
+
+  .swm .merr {
+    border: 1px solid #ef4444;
+    background: rgba(239, 68, 68, 0.12);
+    color: #fca5a5;
+    border-radius: 12px;
+    padding: 0.65rem 0.95rem;
+    margin: 0.6rem 0 1rem;
+    font-size: 0.8rem;
+  }
+
+  @media (max-width: 960px) {
+    .swm {
+      padding: 1.2rem;
+    }
+
+    .swm .mgrid {
+      grid-template-columns: 1fr;
+    }
+
+    .swm .mmapin {
+      min-height: 360px;
+    }
+
+    .swm .mleg {
+      position: static;
+      margin-top: 1rem;
+      min-height: auto;
+    }
+  }
