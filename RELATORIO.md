@@ -63,3 +63,12 @@ Veja `backend/README.md`: criar o banco (`criar_banco.sql`), `mvn package`, `jav
 - **Sugestão:** aprovar prefeituras (status `PENDENTE` até um administrador confirmar), pois hoje qualquer CNPJ válido cria uma conta de prefeitura ativa.
 - Sugestões: senha mínima de 8 caracteres; usar HTTPS e `SAFEWAY_JWT_SECRET` forte em produção; títulos "Cadastre-se"/"Fazer Login" têm baixo contraste (só o de Prefeitura foi corrigido).
 - Telas das tabelas sem funcionalidade: confirmar ocorrência, evidências, validação de resolução.
+
+
+## Correção adicional — Dashboard da Prefeitura
+
+- Comparação de cidade agora ignora acentos, espaços, pontuação e diferenças entre maiúsculas/minúsculas.
+- Considera a cidade em `usuario.prefeitura.cidade`, `usuario.cidade` ou `usuario.cidadePerfil`.
+- Reconhece os campos de cidade `cidade`, `nomeCidade` e `nome_cidade` nas ocorrências.
+- Se uma sessão antiga não trouxer a cidade vinculada, o painel não descarta automaticamente todas as ocorrências.
+- Nenhuma regra do banco ou funcionalidade de outros perfis foi alterada.

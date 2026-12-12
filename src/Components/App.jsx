@@ -20,7 +20,7 @@ const ABAS_PERMITIDAS = {
   admin: ['moderacao', 'perfil'],
 };
 const abaInicial = (u) => (u?.role === 'prefeitura' ? 'prefeitura' : (u?.role === 'admin' || u?.role === 'moderator') ? 'moderacao' : 'mapa');
-const normalizar = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const normalizar = (v) => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
 // A foto de perfil não existe no modelo do banco; fica só neste navegador.
 const lerFoto = (id) => { try { return localStorage.getItem(`sw-foto-${id}`) || null; } catch { return null; } };
@@ -372,13 +372,27 @@ function App() {
         </section>
 
         <section className={`pagina-prefeitura ${abaAtiva !== 'prefeitura' ? 'pagina-oculta' : ''}`}>
-          {usuario?.role === 'prefeitura' && (
-            <SafeWayPainel
-              prefeitura={usuario.prefeitura}
-              ocorrencias={ocorrencias.filter((o) => normalizar(o.cidade) === normalizar(usuario.prefeitura?.cidade))}
-              onAlterarSituacao={alterarSituacao}
-            />
-          )}
+          {usuario?.role === 'prefeitura' && (() => {
+            // Compatibilidade com sessões em que a cidade está no objeto do usuário.
+            const cidadePrefeitura = usuario.prefeitura?.cidade || usuario.cidade || usuario.cidadePerfil || '';
+            const idCidadePrefeitura = usuario.prefeitura?.idCidade ?? usuario.idCidade ?? null;
+            const ocorrenciasDaCidade = ocorrencias.filter((o) => {
+              const idCidadeOcorrencia = o.idCidade ?? o.id_cidade ?? null;
+              if (idCidadePrefeitura != null && idCidadeOcorrencia != null) {
+                return Number(idCidadeOcorrencia) === Number(idCidadePrefeitura);
+              }
+              const cidadeOcorrencia = o.cidade ?? o.nomeCidade ?? o.nome_cidade ?? '';
+              return Boolean(cidadePrefeitura) &&
+                normalizar(cidadeOcorrencia) === normalizar(cidadePrefeitura);
+            });
+            return (
+              <SafeWayPainel
+                prefeitura={{ ...usuario.prefeitura, cidade: cidadePrefeitura, idCidade: idCidadePrefeitura }}
+                ocorrencias={ocorrenciasDaCidade}
+                onAlterarSituacao={alterarSituacao}
+              />
+            );
+          })()}
         </section>
 
         <section className={`pagina-moderacao ${abaAtiva !== 'moderacao' ? 'pagina-oculta' : ''}`}>

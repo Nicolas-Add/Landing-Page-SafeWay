@@ -5,17 +5,22 @@
 }
 
 .hip-pref {
-  width: min(900px, calc(100vw - 36px));
-  max-height: min(88vh, 900px);
+  position: fixed; /* Garante que cubra a tela toda, por cima de tudo */
+  inset: 0;        /* Equivalente a top: 0; right: 0; bottom: 0; left: 0; */
+  width: 100vw;
+  height: 100dvh;  /* dvh evita problemas com barras de navegação no celular */
+  margin: 0;
+  max-height: none;
   overflow-y: auto;
+  box-sizing: border-box; /* Impede que o padding faça a tela "vazar" para os lados */
   padding: 28px clamp(20px, 4vw, 42px);
-  border: 1px solid rgba(155, 110, 255, .55);
-  border-radius: 28px;
+  border: none;
+  border-radius: 0;
   background: linear-gradient(155deg, #090711 0%, #17102b 55%, #241044 100%);
   color: #f7f3ff;
-  box-shadow: 0 22px 65px rgba(0, 0, 0, .5);
   scrollbar-width: thin;
   scrollbar-color: #8539d9 #171020;
+
 }
 
 .hip-pref * {
@@ -295,5 +300,70 @@
 
   .hip-form-linha {
     grid-template-columns: 1fr;
+  }
+}
+
+
+/* Ação secundária para acessar a prévia do painel */
+.hip-hero-acoes { display:flex; align-items:center; flex-wrap:wrap; gap:11px; }
+.hip-botao-demo {
+  min-height:43px; display:inline-flex; align-items:center; justify-content:center; gap:10px;
+  padding:0 18px; border:1px solid rgba(198,155,255,.48); border-radius:30px;
+  background:rgba(255,255,255,.035); color:#e3d2ff; font-size:12px; font-weight:700; cursor:pointer;
+  transition:.2s ease;
+}
+.hip-botao-demo:hover { border-color:#c69bff; background:rgba(133,57,217,.16); color:#fff; }
+#demonstracao-painel { scroll-margin-top:18px; }
+
+
+/* Microinterações discretas, preservando cores, formas e identidade SafeWay. */
+.hip-pref .hip-hero,
+.hip-pref .hip-quem,
+.hip-pref .hip-funcionalidades,
+.hip-pref .hip-demo,
+.hip-pref .hip-cta {
+  animation: hip-fade-up .65s both;
+}
+.hip-pref .hip-quem { animation-delay: .08s; }
+.hip-pref .hip-funcionalidades { animation-delay: .14s; }
+.hip-pref .hip-demo { animation-delay: .2s; }
+.hip-pref .hip-cta { animation-delay: .26s; }
+.hip-card,
+.hip-demo-kpis article,
+.hip-demo-card {
+  transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+}
+.hip-card:hover,
+.hip-demo-kpis article:hover,
+.hip-demo-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(164,91,233,.55);
+  box-shadow: 0 12px 28px rgba(0,0,0,.18);
+}
+.hip-botao-principal,
+.hip-botao-demo,
+.hip-voltar {
+  transition: transform .2s ease, background-color .2s ease, border-color .2s ease, color .2s ease;
+}
+.hip-botao-principal:active,
+.hip-botao-demo:active { transform: scale(.98); }
+.hip-form input { transition: border-color .2s ease, box-shadow .2s ease, background .2s ease; }
+.hip-demo-trilho i { animation: hip-barra-entrada .9s cubic-bezier(.2,.7,.2,1) both; transform-origin: left; }
+@keyframes hip-fade-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes hip-barra-entrada {
+  from { transform: scaleX(.15); }
+  to { transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hip-pref *,
+  .hip-pref *::before,
+  .hip-pref *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
   }
 }

@@ -353,3 +353,167 @@
     transition: none;
   }
 }
+
+/* ===== Correções de contraste e movimento da autenticação ===== */
+/* A tela de autenticação usa seu próprio degradê, portanto os títulos e textos
+   precisam declarar a cor localmente para não herdar --text-h do tema global. */
+.swl h1,
+.swl h2,
+.swl p,
+.swl label,
+.swl .swl-troca,
+.swl .swl-email,
+.swl .swl-link,
+.swl .swl-form > b {
+  color: #fff;
+}
+
+.swl .swl-troca button,
+.swl .swl-link,
+.swl .swl-data span,
+.swl .swl-data input {
+  color: #fff;
+}
+
+.swl .swl-campo,
+.swl .swl-campo:focus,
+.swl .swl-campo::placeholder {
+  color: #fff;
+}
+
+.swl .swl-campo::placeholder {
+  opacity: 1;
+}
+
+.swl-painel {
+  isolation: isolate;
+  animation: swl-painel-entrada 700ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+.swl-painel::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: -45% auto -45% -70%;
+  width: 42%;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.12), transparent);
+  transform: rotate(18deg);
+  animation: swl-brilho 8s ease-in-out 1s infinite;
+}
+
+.swl-painel > * {
+  position: relative;
+  z-index: 1;
+}
+
+.swl-marca {
+  animation: swl-marca-entrada 850ms 120ms both;
+}
+
+.swl-logo {
+  animation: swl-logo-flutuar 4s ease-in-out 1s infinite;
+  box-shadow: 0 5px 18px rgba(0,0,0,.22);
+}
+
+.swl-form {
+  animation: swl-form-entrada 480ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+.swl-form h1 {
+  text-shadow: 0 2px 14px rgba(25, 7, 65, .25);
+}
+
+.swl-campo {
+  transition: border-color 220ms ease, background-color 220ms ease,
+    box-shadow 220ms ease, transform 220ms ease;
+}
+
+.swl-campo:hover {
+  border-color: rgba(255,255,255,.98);
+  background: rgba(255,255,255,.045);
+}
+
+.swl-campo:focus {
+  box-shadow: 0 0 0 3px rgba(220,195,255,.18);
+  transform: translateY(-1px);
+}
+
+.swl-pill,
+.swl-link,
+.swl-troca button {
+  transition: color 220ms ease, background-color 220ms ease,
+    border-color 220ms ease, box-shadow 220ms ease, transform 220ms ease;
+}
+
+.swl-pill:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 20px rgba(16, 3, 44, .22);
+}
+
+.swl-enviar:hover:not(:disabled) {
+  box-shadow: 0 0 0 3px rgba(197,157,255,.18), 0 8px 22px rgba(16,3,44,.3);
+}
+
+.swl-link:hover,
+.swl-troca button:hover {
+  color: #eadcff;
+  text-shadow: 0 0 12px rgba(255,255,255,.3);
+}
+
+.swl-mapa-vidro::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(125deg, rgba(135,91,220,.08), transparent 45%, rgba(26,8,65,.18));
+  animation: swl-mapa-luz 12s ease-in-out infinite alternate;
+}
+
+@keyframes swl-painel-entrada {
+  from { opacity: 0; transform: translateY(18px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes swl-marca-entrada {
+  from { opacity: 0; transform: translateY(-9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes swl-form-entrada {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes swl-logo-flutuar {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-4px) rotate(3deg); }
+}
+
+@keyframes swl-brilho {
+  0%, 35% { left: -70%; opacity: 0; }
+  48% { opacity: 1; }
+  75%, 100% { left: 135%; opacity: 0; }
+}
+
+@keyframes swl-mapa-luz {
+  from { opacity: .45; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swl-painel,
+  .swl-marca,
+  .swl-logo,
+  .swl-form,
+  .swl-painel::after,
+  .swl-mapa-vidro::after {
+    animation: none !important;
+  }
+
+  .swl-campo,
+  .swl-pill,
+  .swl-link,
+  .swl-troca button {
+    transition: none !important;
+  }
+}

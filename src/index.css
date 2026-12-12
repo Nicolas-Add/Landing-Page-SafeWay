@@ -78,3 +78,73 @@ h2 {
 p {
   margin: 0;
 }
+
+
+/* Animações globais sutis: não alteram dimensões nem fluxo de rolagem. */
+.aplicativo .conteudo-principal > section:not(.pagina-oculta) {
+  animation: sw-page-enter .28s ease-out both;
+}
+.aplicativo button,
+.aplicativo a,
+.aplicativo input,
+.aplicativo select,
+.aplicativo textarea {
+  transition-property: color, background-color, border-color, box-shadow, transform;
+  transition-duration: .18s;
+  transition-timing-function: ease;
+}
+.aplicativo button:active:not(:disabled) { transform: translateY(1px); }
+@keyframes sw-page-enter {
+  from { opacity: .72; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aplicativo *,
+  .aplicativo *::before,
+  .aplicativo *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Microinterações adicionais: preservam dimensões e identidade visual. */
+.aplicativo .card,
+.aplicativo .moderacao-card,
+.aplicativo .status-moderacao-card,
+.aplicativo .sw-pref-card,
+.aplicativo .hip-demo-card {
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+
+.aplicativo .card:hover,
+.aplicativo .moderacao-card:hover,
+.aplicativo .status-moderacao-card:hover,
+.aplicativo .sw-pref-card:hover,
+.aplicativo .hip-demo-card:hover {
+  transform: translateY(-3px);
+}
+
+.aplicativo button:hover:not(:disabled),
+.aplicativo a:hover {
+  filter: brightness(1.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aplicativo .card,
+  .aplicativo .moderacao-card,
+  .aplicativo .status-moderacao-card,
+  .aplicativo .sw-pref-card,
+  .aplicativo .hip-demo-card {
+    transition: none !important;
+  }
+
+  .aplicativo .card:hover,
+  .aplicativo .moderacao-card:hover,
+  .aplicativo .status-moderacao-card:hover,
+  .aplicativo .sw-pref-card:hover,
+  .aplicativo .hip-demo-card:hover {
+    transform: none;
+  }
+}

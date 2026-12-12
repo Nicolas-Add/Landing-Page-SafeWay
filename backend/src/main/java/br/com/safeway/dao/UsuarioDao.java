@@ -12,7 +12,7 @@ public final class UsuarioDao {
     private static final String SELECT = """
             SELECT u.id_usuario, u.nome, u.email, u.tipo_usuario, u.senha_hash, u.id_prefeitura,
                    u.data_nascimento, u.receber_email, u.cidade_perfil, u.bairro_perfil,
-                   p.nome AS pref_nome, p.cnpj AS pref_cnpj, p.telefone AS pref_telefone, c.nome_cidade AS pref_cidade
+                   p.nome AS pref_nome, p.cnpj AS pref_cnpj, p.telefone AS pref_telefone, c.nome_cidade AS pref_cidade, p.id_cidade AS pref_id_cidade
             FROM usuario u
             LEFT JOIN prefeitura p ON p.id_prefeitura = u.id_prefeitura
             LEFT JOIN cidade c ON c.id_cidade = p.id_cidade
@@ -24,13 +24,15 @@ public final class UsuarioDao {
         Date nasc = rs.getDate("data_nascimento");
         int idPref = rs.getInt("id_prefeitura");
         Integer idPrefeitura = rs.wasNull() ? null : idPref;
+        int idCidadePrefeitura = rs.getInt("pref_id_cidade");
+        Integer prefeituraIdCidade = rs.wasNull() ? null : idCidadePrefeitura;
         return new Usuario(
                 rs.getInt("id_usuario"), rs.getString("nome"), rs.getString("email"),
                 rs.getString("tipo_usuario"), rs.getString("senha_hash"), idPrefeitura,
                 nasc == null ? null : nasc.toLocalDate(), rs.getBoolean("receber_email"),
                 rs.getString("cidade_perfil"), rs.getString("bairro_perfil"),
                 rs.getString("pref_nome"), rs.getString("pref_cnpj"),
-                rs.getString("pref_telefone"), rs.getString("pref_cidade"));
+                rs.getString("pref_telefone"), rs.getString("pref_cidade"), prefeituraIdCidade);
     }
 
     public static Optional<Usuario> porId(Connection c, int id) throws SQLException {

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import "./Home_Inicial_Prefeitura.css";
+import DemoPainelPrefeitura from "./DemoPainelPrefeitura.jsx";
 
 const inicial = {
   nome: "",
@@ -91,9 +92,14 @@ export default function HomeInicialPrefeitura({ onVoltar, onCadastrar, erro, env
           O SafeWay aproxima cidadãos e prefeitura para facilitar o registro,
           o acompanhamento e a visualização de ocorrências urbanas.
         </p>
-        <button className="hip-botao-principal" type="button" onClick={() => setEtapa("cadastro")}>
-          Cadastrar minha prefeitura <span aria-hidden="true">→</span>
-        </button>
+        <div className="hip-hero-acoes">
+          <button className="hip-botao-principal" type="button" onClick={() => setEtapa("cadastro")}>
+            Cadastrar minha prefeitura <span aria-hidden="true">→</span>
+          </button>
+          <button className="hip-botao-demo" type="button" onClick={() => document.getElementById("demonstracao-painel")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+            Conhecer o painel <span aria-hidden="true">↓</span>
+          </button>
+        </div>
       </header>
 
       <section className="hip-quem">
@@ -140,6 +146,8 @@ export default function HomeInicialPrefeitura({ onVoltar, onCadastrar, erro, env
           </article>
         </div>
       </section>
+
+      <DemoPainelPrefeitura />
 
       <section className="hip-cta">
         <h2>Sua cidade pode fazer parte dessa conexão.</h2>

@@ -29,7 +29,7 @@ public final class OcorrenciaDao {
     private static final String SELECT = """
             SELECT o.id_ocorrencia, o.titulo, o.descricao, o.oculto, o.fonte, o.endereco, o.latitude, o.longitude,
                    o.data_ocorrencia, o.local_img, o.status, o.status_moderacao, o.id_usuario,
-                   u.nome AS usuario_nome, cat.nome AS categoria, b.nome_bairro, ci.nome_cidade
+                   u.nome AS usuario_nome, cat.nome AS categoria, b.nome_bairro, ci.nome_cidade, b.id_cidade
             FROM ocorrencia o
             JOIN usuario u    ON u.id_usuario = o.id_usuario
             JOIN categoria cat ON cat.id_categoria = o.id_categoria
@@ -63,6 +63,7 @@ public final class OcorrenciaDao {
                     o.addProperty("lng", rs.getDouble("longitude"));
                     o.addProperty("tipo", CODIGO_POR_NOME.getOrDefault(rs.getString("categoria"), "outros"));
                     o.addProperty("cidade", rs.getString("nome_cidade"));
+                    o.addProperty("idCidade", rs.getInt("id_cidade"));
                     o.addProperty("bairro", rs.getString("nome_bairro"));
                     o.addProperty("ts", rs.getTimestamp("data_ocorrencia").getTime());
                     String img = rs.getString("local_img");

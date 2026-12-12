@@ -9,7 +9,8 @@ public record Usuario(
         int id, String nome, String email, String tipo, String senhaHash,
         Integer idPrefeitura, LocalDate nascimento, boolean receberEmail,
         String cidadePerfil, String bairroPerfil,
-        String prefeituraNome, String prefeituraCnpj, String prefeituraTelefone, String prefeituraCidade) {
+        String prefeituraNome, String prefeituraCnpj, String prefeituraTelefone, String prefeituraCidade,
+        Integer prefeituraIdCidade) {
 
     public boolean eh(String... tipos) {
         for (String t : tipos) if (t.equals(tipo)) return true;
@@ -32,8 +33,10 @@ public record Usuario(
             p.addProperty("cnpj", prefeituraCnpj);
             p.addProperty("telefone", prefeituraTelefone);
             p.addProperty("cidade", prefeituraCidade);
+            if (prefeituraIdCidade != null) p.addProperty("idCidade", prefeituraIdCidade);
             o.add("prefeitura", p);
             o.addProperty("cidade", prefeituraCidade);
+            if (prefeituraIdCidade != null) o.addProperty("idCidade", prefeituraIdCidade);
             o.addProperty("bairro", "");
         } else {
             o.addProperty("cidade", cidadePerfil == null ? "" : cidadePerfil);

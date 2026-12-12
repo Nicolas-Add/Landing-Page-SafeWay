@@ -4,6 +4,7 @@ import "leaflet/dist/leaflet.css";
 import "./Login.css";
 import logo from "../assets/Logo SafeWay.png";
 import { api, salvarToken } from "../api.js";
+import HomeInicialPrefeitura from "./Home_Inicial_Prefeitura.jsx";
 
 /**
  * Tela de acesso do SafeWay, em telas separadas (conforme os protótipos):
@@ -96,6 +97,7 @@ function Mapa() {
 
 export default function SafeWayLogin({ onLogin }) {
   const [modo, setModo] = useState("login"); // "login" | "cadastro" | "prefeitura"
+  const [mostrarHomePrefeitura, setMostrarHomePrefeitura] = useState(false);
   const [enviando, setEnviando] = useState(false);
 
   // Login
@@ -210,6 +212,31 @@ export default function SafeWayLogin({ onLogin }) {
     setErroLogin("");
     setAviso("O acesso com Google ainda não está disponível. Use o login com nome e senha.");
   };
+
+  if (mostrarHomePrefeitura) {
+    return (
+      <HomeInicialPrefeitura
+        onVoltar={() => setMostrarHomePrefeitura(false)}
+        onCadastrar={(dados) => {
+          setF({
+            ...FORM_VAZIO,
+            nome: dados.nome,
+            cidade: dados.cidade,
+            cnpj: mascaraCnpj(dados.cnpj),
+            telefone: mascaraTelefone(dados.telefone),
+            email: dados.email,
+            senha: dados.senha,
+            confirmar: dados.confirmarSenha,
+          });
+          setModo("prefeitura");
+          setErr({});
+          setTouched({});
+          setErroForm("");
+          setMostrarHomePrefeitura(false);
+        }}
+      />
+    );
+  }
 
   const botoesExtras = (
     <>
@@ -379,8 +406,8 @@ export default function SafeWayLogin({ onLogin }) {
 
             {erroForm && <div className="err" role="alert">{erroForm}</div>}
 
-            <button type="button" className="swl-pill swl-google" onClick={() => trocarModo("prefeitura")}>
-              Cadastrar Prefeitura <b>▦</b>
+            <button type="button" className="swl-link" onClick={() => setMostrarHomePrefeitura(true)}>
+              Conheça a plataforma para prefeituras
             </button>
 
             {botoesExtras}

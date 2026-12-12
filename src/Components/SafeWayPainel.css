@@ -1,10 +1,4 @@
 /* Painel municipal — identidade visual SafeWay */
-html, body {
-  background-color: #252326; /* Use a mesma cor de fundo padrão do seu painel */
-  margin: 0;
-  padding: 0;
-}
-
 .sw-prefeitura {
     margin-top: 60px;
   --pref-bg: #252326;   
@@ -883,3 +877,56 @@ html, body {
     gap: 9px;
   }
 }
+
+/* Tema claro: acompanha a classe do aplicativo sem alterar o layout do painel. */
+.tema-claro .sw-pref {
+  --pref-bg: #f5f3fa;
+  --pref-card: #ffffff;
+  --pref-panel: #eee9f6;
+  --pref-text: #211a2d;
+  --pref-muted: #675f73;
+  --pref-border: rgba(74, 49, 105, .16);
+  --sw-card: #ffffff;
+  --sw-border: rgba(74, 49, 105, .16);
+  --sw-fg: #211a2d;
+  --sw-muted: #675f73;
+  background: var(--pref-bg);
+  color: var(--pref-text);
+}
+.tema-claro .sw-pref .sw-pref-cabecalho p,
+.tema-claro .sw-pref .sw-pref-atualizacao,
+.tema-claro .sw-pref .sw-pref-kpi small,
+.tema-claro .sw-pref .sw-pref-total-recentes,
+.tema-claro .sw-pref .sw-pref-recentes-rodape,
+.tema-claro .sw-pref .sw-pref-recentes th,
+.tema-claro .sw-pref .sw-pref-recentes td,
+.tema-claro .sw-pref .sw-pref-vazio,
+.tema-claro .sw-pref .sw-pref-aviso,
+.tema-claro .sw-pref .sw-pref-bairro-total span {
+  color: var(--pref-muted);
+}
+.tema-claro .sw-pref .sw-pref-filtros,
+.tema-claro .sw-pref .sw-pref-bairro-card,
+.tema-claro .sw-pref .sw-pref-mapa-sem-pontos {
+  background: var(--pref-panel);
+  color: var(--pref-text);
+}
+.tema-claro .sw-pref .sw-pref-kpi,
+.tema-claro .sw-pref .sw-pref-card,
+.tema-claro .sw-pref .sw-pref-recentes,
+.tema-claro .sw-pref .sw-pref-bairro-card {
+  border-color: var(--pref-border);
+}
+.tema-claro .sw-pref .sw-pref-titulo-ocorrencia { color: var(--pref-text); }
+.tema-claro .sw-pref .sw-pref-recentes th,
+.tema-claro .sw-pref .sw-pref-recentes td { border-bottom-color: #ded7e9; }
+.tema-claro .sw-pref .sw-pref-tabela-scroll {
+  scrollbar-color: #9b70d4 #eee9f6;
+}
+.tema-claro .sw-pref .sw-pref-tabela-scroll::-webkit-scrollbar-track { background: #eee9f6; }
+.tema-claro .sw-pref .sw-pref-mapa-sem-pontos {
+  background: rgba(255,255,255,.94);
+  color: #332744;
+}
+.tema-claro .sw-pref .sw-pref-mini-barras > div > i { background: #e3ddec; }
+.tema-claro .sw-pref .sw-pref-bairro-miolo .sw-pref-donut:before { background: #fff; }
