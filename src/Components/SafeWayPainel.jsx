@@ -136,7 +136,6 @@ export default function SafeWayPainel({ ocorrencias = [], onAlterarSituacao, pre
       <div className="sw-pref-conteudo">
         <header className="sw-pref-cabecalho">
           <div><h1>Olá, Gestor!</h1><p>{prefeitura?.cidade ? `Confira o Dashboard de Ocorrências de ${prefeitura.cidade}` : 'Confira o Dashboard de Ocorrências da sua cidade'}</p></div>
-          <div className="sw-pref-atualizacao"><i />Atualizado em {new Date().toLocaleDateString('pt-BR')} <span aria-hidden="true">⟳</span></div>
         </header>
 
         <section className="sw-pref-kpis">
@@ -168,7 +167,7 @@ export default function SafeWayPainel({ ocorrencias = [], onAlterarSituacao, pre
         </div>
 
         <section className="sw-pref-secao-mapa">
-          <h2>MAPA DE CALOR</h2>
+          <h2>MAPA DE OCORRÊNCIAS</h2>
           <div className="sw-pref-mapa-grid">
             <div className="sw-pref-mapa-wrap">
               <MapContainer center={centroMapa} zoom={pontos.length ? 12 : 11} scrollWheelZoom={false} className="sw-pref-mapa">
