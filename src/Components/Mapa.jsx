@@ -169,6 +169,10 @@ function CartaoOcorrencia({ item, salvo, onAlternarSalvo }) {
 
   return (
     <div className="popup-ocorrencia">
+      {item.titulo && (
+        <h3 className="popup-titulo-ocorrencia">{item.titulo}</h3>
+      )}
+
       <div className="popup-cabecalho">
         <span
           className="popup-icone"

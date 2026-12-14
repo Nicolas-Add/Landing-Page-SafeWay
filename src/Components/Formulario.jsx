@@ -36,6 +36,7 @@ function Formulario({
 }) {
   const { t } = useIdioma();
   const [nome, setNome] = useState("");
+  const [titulo, setTitulo] = useState("");
   const [oculto, setOculto] = useState(false);
   const [local, setLocal] = useState("");
   const [data, setData] = useState("");
@@ -142,8 +143,13 @@ function Formulario({
     }
   }
 
-  function enviarFormulario(event) {
+  async function enviarFormulario(event) {
     event.preventDefault();
+
+    if (!titulo.trim()) {
+      alert(t("f.errTitle"));
+      return;
+    }
 
     if (!tipo) {
       alert(t("f.errType"));
@@ -188,6 +194,7 @@ function Formulario({
       id: Date.now(),
       nome: nome.trim() || "Usuário",
       oculto,
+      titulo: titulo.trim(),
       local: loc,
       lat: Number(marcadorTemporario.lat),
       lng: Number(marcadorTemporario.lng),
@@ -204,7 +211,9 @@ function Formulario({
       comments: [],
     };
 
-    onSalvarOcorrencia(novaOcorrencia);
+    // O App devolve false se o servidor recusar; nesse caso mantemos o formulário preenchido.
+    const salvou = await onSalvarOcorrencia(novaOcorrencia);
+    if (salvou === false) return;
 
     limparCampos();
     onClose();
@@ -212,6 +221,7 @@ function Formulario({
 
   function limparCampos() {
     setNome("");
+    setTitulo("");
     setOculto(false);
     setLocal("");
     setData("");
@@ -268,6 +278,19 @@ function Formulario({
               aria-label={t("f.hideNameAria")}
             />
           </div>
+
+          <label htmlFor="titulo">{t("f.titleField")}</label>
+
+          <input
+            id="titulo"
+            className="f"
+            type="text"
+            value={titulo}
+            onChange={(e) => setTitulo(e.target.value)}
+            placeholder={t("f.titlePh")}
+            maxLength={80}
+            required
+          />
 
           <label htmlFor="local">{t("f.place")}</label>
 

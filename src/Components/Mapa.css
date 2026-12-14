@@ -286,3 +286,43 @@ body,
 .popup-status.status-verificada{background:#064e3b;color:#a7f3d0}
 .popup-status.status-falsa{background:#7f1d1d;color:#fecaca}
 .pagina-moderacao{flex:1;min-height:0;min-width:0;width:100%;overflow:hidden}
+
+
+/* Rolagem exclusiva do Painel da Prefeitura */
+.pagina-prefeitura {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: block;
+  scrollbar-width: thin;
+  scrollbar-color: #7134c8 #252326;
+}
+
+/* Personalização da barra de rolagem */
+.pagina-prefeitura::-webkit-scrollbar {
+  width: 9px;
+}
+
+.pagina-prefeitura::-webkit-scrollbar-track {
+  background: #252326;
+}
+
+.pagina-prefeitura::-webkit-scrollbar-thumb {
+  background: #7134c8;
+  border-radius: 10px;
+}
+
+.pagina-prefeitura::-webkit-scrollbar-thumb:hover {
+  background: #914fe8;
+}
+
+.popup-titulo-ocorrencia {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}

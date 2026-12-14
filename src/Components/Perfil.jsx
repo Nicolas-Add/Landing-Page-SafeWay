@@ -12,6 +12,10 @@ function Perfil({
   onComentar,
 }) {
   const { t } = useIdioma();
+  // Moderador, administrador e prefeitura não têm cidade/bairro de perfil nem registram ocorrências.
+  const ehComum = !usuario?.role || usuario.role === 'user';
+  const ehPrefeitura = usuario?.role === 'prefeitura';
+  const [salvando, setSalvando] = useState(false);
   const [editando, setEditando] = useState(false);
   const [foto, setFoto] = useState(usuario?.foto || null);
   const [dados, setDados] = useState({
@@ -42,7 +46,7 @@ function Perfil({
     setDados((anterior) => ({ ...anterior, [name]: value }));
   }
 
-  function salvarPerfil(event) {
+  async function salvarPerfil(event) {
     event.preventDefault();
     const usuarioAtualizado = {
       ...usuario,
@@ -50,12 +54,27 @@ function Perfil({
       foto,
       receberEmail,
     };
+    setSalvando(true);
     try {
-      localStorage.setItem('sw-user', JSON.stringify(usuarioAtualizado));
-      onAtualizarUsuario?.(usuarioAtualizado);
+      // Grava no banco (via API); o servidor valida nome, email e unicidade do email.
+      await onAtualizarUsuario?.(usuarioAtualizado);
       setEditando(false);
-    } catch {
-      alert(t('pf.saveError'));
+    } catch (erro) {
+      alert(erro?.message || t('pf.saveError'));
+    } finally {
+      setSalvando(false);
+    }
+  }
+
+  // Liga/desliga o aviso por email já salvando no banco.
+  async function alternarNotificacao() {
+    const novo = !receberEmail;
+    setReceberEmail(novo);
+    try {
+      await onAtualizarUsuario?.({ ...usuario, receberEmail: novo, foto });
+    } catch (erro) {
+      setReceberEmail(!novo);
+      alert(erro?.message || t('pf.saveError'));
     }
   }
 
@@ -104,32 +123,45 @@ function Perfil({
                 <label>{t('pf.name')}
                   <input name="nome" value={dados.nome} onChange={atualizarCampo} required />
                 </label>
-                <label>{t('pf.city')}
-                  <input name="cidade" value={dados.cidade} onChange={atualizarCampo} placeholder={t('pf.phCity')} />
-                </label>
-                <label>{t('pf.neighborhood')}
-                  <input name="bairro" value={dados.bairro} onChange={atualizarCampo} placeholder={t('pf.phNeigh')} />
-                </label>
+                {ehComum && (
+                  <>
+                    <label>{t('pf.city')}
+                      <input name="cidade" value={dados.cidade} onChange={atualizarCampo} placeholder={t('pf.phCity')} />
+                    </label>
+                    <label>{t('pf.neighborhood')}
+                      <input name="bairro" value={dados.bairro} onChange={atualizarCampo} placeholder={t('pf.phNeigh')} />
+                    </label>
+                  </>
+                )}
                 <label>{t('pf.email')}
                   <input name="email" type="email" value={dados.email} onChange={atualizarCampo} required />
                 </label>
-                <button className="perfil-salvar" type="submit">{t('pf.save')}</button>
+                <button className="perfil-salvar" type="submit" disabled={salvando}>{t('pf.save')}</button>
               </form>
             ) : (
               <>
                 <div className="perfil-informacoes">
-                  <div className="perfil-campo"><strong>{t('pf.cityL')}</strong><span>{dados.cidade || t('c.notInformedM')}</span></div>
-                  <div className="perfil-campo"><strong>{t('pf.neighL')}</strong><span>{dados.bairro || t('c.notInformedM')}</span></div>
+                  {(ehComum || ehPrefeitura) && (
+                    <div className="perfil-campo"><strong>{t('pf.cityL')}</strong><span>{dados.cidade || t('c.notInformedM')}</span></div>
+                  )}
+                  {ehComum && (
+                    <div className="perfil-campo"><strong>{t('pf.neighL')}</strong><span>{dados.bairro || t('c.notInformedM')}</span></div>
+                  )}
+                  {ehPrefeitura && usuario?.prefeitura?.cnpj && (
+                    <div className="perfil-campo"><strong>CNPJ:</strong><span>{usuario.prefeitura.cnpj.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5')}</span></div>
+                  )}
                   <div className="perfil-campo perfil-campo-email"><strong>{t('pf.emailL')}</strong><span>{dados.email || t('c.notInformedM')}</span></div>
                 </div>
-                <div className="perfil-notificacoes">
-                  <span>{t('pf.notify')}</span>
-                  <button type="button" className={`perfil-toggle ${receberEmail ? 'ligado' : ''}`}
-                    onClick={() => setReceberEmail(!receberEmail)}
-                    aria-label={t('pf.toggleNotify')} aria-pressed={receberEmail}>
-                    <span />
-                  </button>
-                </div>
+                {ehComum && !usuario?.guest && (
+                  <div className="perfil-notificacoes">
+                    <span>{t('pf.notify')}</span>
+                    <button type="button" className={`perfil-toggle ${receberEmail ? 'ligado' : ''}`}
+                      onClick={alternarNotificacao}
+                      aria-label={t('pf.toggleNotify')} aria-pressed={receberEmail}>
+                      <span />
+                    </button>
+                  </div>
+                )}
               </>
             )}
 
@@ -137,6 +169,7 @@ function Perfil({
           </div>
         </section>
 
+        {ehComum && (
         <section className="perfil-ocorrencias-area">
           <h2>{t('pf.mine')}</h2>
           {minhasOcorrencias.length === 0 ? (
@@ -157,6 +190,7 @@ function Perfil({
             </div>
           )}
         </section>
+        )}
       </div>
     </div>
   );

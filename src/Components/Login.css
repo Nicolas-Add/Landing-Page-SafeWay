@@ -1,0 +1,519 @@
+/* ===== Login / Cadastro: mapa ao fundo + cartão central com degradê roxo ===== */
+
+.swl {
+  --branco: #fff;
+  --linha: rgba(255, 255, 255, 0.85);
+  --erro: #ffb4b4;
+
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem 1rem;
+  background: #2a2733;
+  color: var(--branco);
+  font-family: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  overflow: hidden;
+}
+
+.swl *,
+.swl *::before,
+.swl *::after {
+  box-sizing: border-box;
+}
+
+.swl button,
+.swl input {
+  font: inherit;
+  color: inherit;
+}
+
+.swl button {
+  cursor: pointer;
+}
+
+.swl :focus-visible {
+  outline: 2px solid #c59dff;
+  outline-offset: 2px;
+}
+
+/* ---------- Mapa ao fundo ---------- */
+
+.swl-mapa {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.swl-mapa-leaflet {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.swl-mapa-vidro {
+  position: absolute;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(35, 28, 60, 0.5);
+  pointer-events: none;
+}
+
+.swl-mapa-credito {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  z-index: 1001;
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* ---------- Cartão ---------- */
+
+.swl-painel {
+  position: relative;
+  z-index: 2;
+  width: min(440px, 100%);
+  min-height: 660px;
+  padding: 2rem 2.4rem 2rem;
+  border: 1px solid rgba(155, 110, 255, 0.6);
+  border-radius: 36px;
+  background: linear-gradient(180deg, #05000d 0%, #2a1280 38%, #6a3fd6 72%, #c59dff 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+.swl-marca {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  font-size: 0.85rem;
+}
+
+.swl-marca span {
+  color: #c59dff;
+}
+
+.swl-logo {
+  width: 30px;
+  height: 30px;
+  border-radius: 22%;
+  object-fit: cover;
+}
+
+.swl-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.swl h1 {
+  margin: 1.2rem 0 1.4rem;
+  font-size: 1.4rem;
+  font-weight: 400;
+  text-align: center;
+}
+
+/* No login o título fica mais abaixo, como no protótipo */
+.swl-form-login h1 {
+  margin-top: 3.2rem;
+  margin-bottom: 1.6rem;
+}
+
+/* Título do cadastro de prefeitura: branco para ter contraste com o fundo escuro */
+.swl-form-prefeitura h1 {
+  color: #fff;
+}
+
+/* ---------- Campos em pílula ---------- */
+
+.swl-campo {
+  width: 100%;
+  height: 34px;
+  padding: 0 0.9rem;
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  background: transparent;
+  font-size: 0.75rem;
+  outline: 0;
+}
+
+.swl-campo::placeholder {
+  color: var(--branco);
+  opacity: 0.92;
+}
+
+.swl-campo:focus {
+  border-color: #fff;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.swl-data {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.swl-data span {
+  white-space: nowrap;
+}
+
+.swl-data input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  outline: 0;
+  color-scheme: dark;
+  font-size: 0.72rem;
+}
+
+.swl [aria-invalid="true"],
+.swl .swl-fld:has([aria-invalid="true"]) .swl-data {
+  border-color: var(--erro);
+}
+
+.swl-grade {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem 0.7rem;
+}
+
+.swl-fld {
+  min-width: 0;
+}
+
+/* A data de nascimento ocupa a linha de baixo, alinhada à esquerda */
+.swl-fld-data {
+  grid-column: 1 / -1;
+}
+
+.swl-fld-data .swl-data {
+  width: min(100%, 250px);
+}
+
+.swl .err {
+  margin: 0.3rem 0 0 0.9rem;
+  color: var(--erro);
+  font-size: 0.68rem;
+  text-align: left;
+}
+
+.swl .swl-form-login > .err {
+  align-self: flex-start;
+}
+
+/* ---------- Botões e extras ---------- */
+
+.swl-pill {
+  min-height: 34px;
+  padding: 0 1.1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  background: transparent;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  transition: 0.3s;
+}
+
+.swl-pill:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.swl-pill:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.swl-enviar {
+  min-width: 140px;
+  margin-top: 0.3rem;
+  background: linear-gradient(110deg, #000000 65%, #7824cf);
+  border-color: #8539d9;
+  font-weight: 700;
+}
+
+.swl-enviar:hover:not(:disabled) {
+  background: #7025bd;
+}
+
+.swl-google {
+  width: 100%;
+  justify-content: space-between;
+}
+
+.swl-link {
+  margin: 0.5rem 0;
+  border: 0;
+  background: none;
+  font-size: 0.75rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.swl-ou {
+  width: 100%;
+  border-top: 1px dashed var(--linha);
+  margin: 0.5rem 0 0.2rem;
+}
+
+.swl-ou-largo {
+  margin: 0.3rem 0 0.1rem;
+}
+
+.swl-aviso {
+  margin: 0;
+  font-size: 0.68rem;
+  text-align: center;
+  color: #ffe9b0;
+}
+
+.swl-troca {
+  margin: 0.6rem 0 0;
+  font-size: 0.72rem;
+  text-align: center;
+}
+
+.swl-troca button {
+  border: 0;
+  background: none;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.swl-email {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  font-size: 0.7rem;
+  text-align: left;
+}
+
+.swl-tgl {
+  position: relative;
+  flex: none;
+  width: 42px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.swl-tgl::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: left 0.15s;
+}
+
+.swl-tgl.on {
+  background: #5424bb;
+}
+
+.swl-tgl.on::after {
+  left: 22px;
+}
+
+@media (max-width: 480px) {
+  .swl-painel {
+    padding: 1.6rem 1.4rem;
+    min-height: 0;
+  }
+
+  .swl-form-login h1 {
+    margin-top: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swl-tgl::after,
+  .swl-pill {
+    transition: none;
+  }
+}
+
+/* ===== Correções de contraste e movimento da autenticação ===== */
+/* A tela de autenticação usa seu próprio degradê, portanto os títulos e textos
+   precisam declarar a cor localmente para não herdar --text-h do tema global. */
+.swl h1,
+.swl h2,
+.swl p,
+.swl label,
+.swl .swl-troca,
+.swl .swl-email,
+.swl .swl-link,
+.swl .swl-form > b {
+  color: #fff;
+}
+
+.swl .swl-troca button,
+.swl .swl-link,
+.swl .swl-data span,
+.swl .swl-data input {
+  color: #fff;
+}
+
+.swl .swl-campo,
+.swl .swl-campo:focus,
+.swl .swl-campo::placeholder {
+  color: #fff;
+}
+
+.swl .swl-campo::placeholder {
+  opacity: 1;
+}
+
+.swl-painel {
+  isolation: isolate;
+  animation: swl-painel-entrada 700ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+.swl-painel::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: -45% auto -45% -70%;
+  width: 42%;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.12), transparent);
+  transform: rotate(18deg);
+  animation: swl-brilho 8s ease-in-out 1s infinite;
+}
+
+.swl-painel > * {
+  position: relative;
+  z-index: 1;
+}
+
+.swl-marca {
+  animation: swl-marca-entrada 850ms 120ms both;
+}
+
+.swl-logo {
+  animation: swl-logo-flutuar 4s ease-in-out 1s infinite;
+  box-shadow: 0 5px 18px rgba(0,0,0,.22);
+}
+
+.swl-form {
+  animation: swl-form-entrada 480ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+.swl-form h1 {
+  text-shadow: 0 2px 14px rgba(25, 7, 65, .25);
+}
+
+.swl-campo {
+  transition: border-color 220ms ease, background-color 220ms ease,
+    box-shadow 220ms ease, transform 220ms ease;
+}
+
+.swl-campo:hover {
+  border-color: rgba(255,255,255,.98);
+  background: rgba(255,255,255,.045);
+}
+
+.swl-campo:focus {
+  box-shadow: 0 0 0 3px rgba(220,195,255,.18);
+  transform: translateY(-1px);
+}
+
+.swl-pill,
+.swl-link,
+.swl-troca button {
+  transition: color 220ms ease, background-color 220ms ease,
+    border-color 220ms ease, box-shadow 220ms ease, transform 220ms ease;
+}
+
+.swl-pill:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 20px rgba(16, 3, 44, .22);
+}
+
+.swl-enviar:hover:not(:disabled) {
+  box-shadow: 0 0 0 3px rgba(197,157,255,.18), 0 8px 22px rgba(16,3,44,.3);
+}
+
+.swl-link:hover,
+.swl-troca button:hover {
+  color: #eadcff;
+  text-shadow: 0 0 12px rgba(255,255,255,.3);
+}
+
+.swl-mapa-vidro::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(125deg, rgba(135,91,220,.08), transparent 45%, rgba(26,8,65,.18));
+  animation: swl-mapa-luz 12s ease-in-out infinite alternate;
+}
+
+@keyframes swl-painel-entrada {
+  from { opacity: 0; transform: translateY(18px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes swl-marca-entrada {
+  from { opacity: 0; transform: translateY(-9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes swl-form-entrada {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes swl-logo-flutuar {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-4px) rotate(3deg); }
+}
+
+@keyframes swl-brilho {
+  0%, 35% { left: -70%; opacity: 0; }
+  48% { opacity: 1; }
+  75%, 100% { left: 135%; opacity: 0; }
+}
+
+@keyframes swl-mapa-luz {
+  from { opacity: .45; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swl-painel,
+  .swl-marca,
+  .swl-logo,
+  .swl-form,
+  .swl-painel::after,
+  .swl-mapa-vidro::after {
+    animation: none !important;
+  }
+
+  .swl-campo,
+  .swl-pill,
+  .swl-link,
+  .swl-troca button {
+    transition: none !important;
+  }
+}

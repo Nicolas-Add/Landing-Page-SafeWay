@@ -1,10 +1,41 @@
+
 /* ============================================================
-   TEMA.CSS - Modo claro
-   Importado por último no App.jsx, depois dos CSS dos componentes.
-   O modo escuro continua usando os estilos originais.
+   TEMA.CSS - CONTROLE DOS TEMAS DO SAFEWAY
+   O tema é controlado pelo aplicativo, não pelo navegador.
+   ============================================================ */
+
+
+/* ============================================================
+   MODO ESCURO
+   ============================================================ */
+
+.aplicativo.tema-escuro {
+  color-scheme: dark;
+
+  --bg: #262626;
+  --text: #9ca3af;
+  --text-h: #f3f4f6;
+  --border: #2e303a;
+  --code-bg: #1f2028;
+  --accent: #c084fc;
+  --accent-bg: rgba(192, 132, 252, 0.15);
+  --accent-border: rgba(192, 132, 252, 0.5);
+  --social-bg: rgba(47, 48, 58, 0.5);
+  --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.4),
+            0 4px 6px -2px rgba(0, 0, 0, 0.25);
+
+  background: var(--bg);
+  color: var(--text);
+}
+
+
+/* ============================================================
+   MODO CLARO
    ============================================================ */
 
 .aplicativo.tema-claro {
+  color-scheme: light;
+
   --bg: #f5f3fa;
   --text: #605a70;
   --text-h: #14101f;
@@ -13,16 +44,17 @@
   --accent: #6d2fc9;
   --accent-bg: rgba(109, 47, 201, 0.12);
   --accent-border: rgba(109, 47, 201, 0.45);
+  --social-bg: rgba(102, 91, 21, 0.5);
   --shadow: 0 6px 18px rgba(20, 16, 31, 0.1);
 
   background: var(--bg);
   color: var(--text-h);
 }
 
+
 /* ---------- Navbar ---------- */
 
-.tema-claro .navbar-logo,
-.tema-claro .botao-menu {
+.tema-claro .navbar-logo {
   color: #14101f;
 }
 
@@ -179,6 +211,7 @@
   color: #605a70;
   background: linear-gradient(100deg, #ffffff 65%, #e6d5fb);
 }
+
 
 /* ---------- Formulário (painel lateral) ---------- */
 
